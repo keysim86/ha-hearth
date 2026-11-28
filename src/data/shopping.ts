@@ -17,6 +17,8 @@ export interface CatalogItem {
   key: string;
   name: string;
   section: string;
+  /** Spoza publicznego katalogu Bring! (słownik Hearth) — bez ikony, niewidoczny w przeglądarce katalogu. */
+  extra?: boolean;
 }
 
 export interface Catalog {
@@ -95,6 +97,17 @@ export const iconUrl = (key: string) => `https://web.getbring.com/assets/images/
 
 const norm = (s: string) => s.trim().toLocaleLowerCase("pl-PL");
 
+/** Produkty, które aplikacja Bring! zna, a których nie ma w publicznym słowniku (web.getbring.com/locale) — ten
+ *  słownik dostaje też integracja HA, więc pokazuje je pod niemieckim kluczem (np. „Chiasamen”). Klucz → nazwa i dział
+ *  w języku listy. Kolejne dopisuje się tutaj, gdy pojawią się na liście po niemiecku. */
+const EXTRA: Record<string, Array<{ key: string; name: string; section: string }>> = {
+  "pl-PL": [
+    { key: "Chiasamen", name: "Nasiona chia", section: "Składniki i przyprawy" },
+    { key: "Kidneybohnen", name: "Fasola czerwona", section: "Składniki i przyprawy" },
+    { key: "Schokoriegel", name: "Baton czekoladowy", section: "Przekąski i słodycze" },
+  ],
+};
+
 /** Katalog produktów w języku listy (null = ładuje się albo niedostępny — karta działa wtedy bez ikon i działów). */
 export function bringCatalog(hass: Hass, locale: string, changed: () => void): Catalog | null {
   if (catalogLocale === locale) return catalog;
@@ -110,6 +123,10 @@ export function bringCatalog(hass: Hass, locale: string, changed: () => void): C
         byName.set(norm(i.name), i);
         if (!byName.has(norm(i.key))) byName.set(norm(i.key), i);
       }
+      for (const e of EXTRA[locale] ?? []) {
+        const i: CatalogItem = { ...e, extra: true };
+        for (const n of [i.key, i.name]) if (!byName.has(norm(n))) byName.set(norm(n), i);
+      }
       if (catalogLocale === locale) catalog = { sections: raw.sections.map((s) => s.name), items, byName };
       changed();
     })
@@ -118,6 +135,12 @@ export function bringCatalog(hass: Hass, locale: string, changed: () => void): C
 }
 
 export const catalogItem = (cat: Catalog | null, name: string) => cat?.byName.get(norm(name)) ?? null;
+
+/** Nazwa do pokazania: pozycja zapisana pod niemieckim kluczem produktu dostaje nazwę z katalogu w języku listy. */
+export function shownName(cat: Catalog | null, summary: string): string {
+  const c = catalogItem(cat, summary);
+  return c && norm(c.key) === norm(summary) ? c.name : summary;
+}
 
 /** „Mleko, 2 l” → nazwa „Mleko”, opis „2 l”. */
 export function parseEntry(text: string): { name: string; spec: string } {

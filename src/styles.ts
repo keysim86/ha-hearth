@@ -573,6 +573,7 @@ a.pbbtn { text-decoration: none; display: inline-flex; align-items: center; }
   display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-items: center; gap: 1px; padding: 8px 5px 7px; }
 .stile img { width: 52%; max-height: 100%; object-fit: contain; }
 .stile .sl { font-size: 28px; font-weight: 800; line-height: 1; }
+.stile .sl[hidden] { display: none; }
 .stile b { font-size: 12.5px; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .stile small { font-size: 11px; line-height: 1.2; opacity: .88; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stile.done { background: #4faba2; }

@@ -4,7 +4,7 @@
 
 import { html, nothing, type TemplateResult } from "lit";
 import {
-  bringCatalog, catalogItem, iconUrl, isPending, markPending, parseEntry, sameName, shopItems,
+  bringCatalog, catalogItem, iconUrl, isPending, markPending, parseEntry, sameName, shopItems, shownName,
   type Catalog, type ShopItem,
 } from "../data/shopping";
 import type { Hass } from "../types";
@@ -49,6 +49,7 @@ const bagIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="non
 
 function tile(ctx: Ctx, list: string, cat: Catalog | null, it: ShopItem): TemplateResult {
   const c = catalogItem(cat, it.summary);
+  const name = shownName(cat, it.summary);
   const done = it.status === "completed";
   const go = () => {
     markPending(list, it.uid);
@@ -56,10 +57,15 @@ function tile(ctx: Ctx, list: string, cat: Catalog | null, it: ShopItem): Templa
     ctx.actions.call("todo", "update_item", { entity_id: list, item: it.uid, status: done ? "needs_action" : "completed" });
   };
   return html`<button type="button" class="stile ${done ? "done" : ""} ${isPending(list, it.uid) ? "pend" : ""}"
-      aria-label="${it.summary}${it.description ? `, ${it.description}` : ""}: ${done ? "wróć na listę" : "kupione"}" @click=${go}>
-    ${c ? html`<img alt="" src=${iconUrl(c.key)} @error=${(e: Event) => ((e.target as HTMLElement).hidden = true)} />`
-      : html`<span class="sl" aria-hidden="true">${it.summary.charAt(0).toLocaleUpperCase("pl-PL")}</span>`}
-    <b>${it.summary}</b>
+      aria-label="${name}${it.description ? `, ${it.description}` : ""}: ${done ? "wróć na listę" : "kupione"}" @click=${go}>
+    ${c && !c.extra ? html`<img alt="" src=${iconUrl(c.key)} @error=${(e: Event) => {
+        // Bez ikony w Bring! — litera, jak przy własnych produktach (sam pusty kafelek wyglądał na błąd).
+        const img = e.target as HTMLElement;
+        img.hidden = true;
+        (img.nextElementSibling as HTMLElement | null)?.removeAttribute("hidden");
+      }} /><span class="sl" aria-hidden="true" hidden>${name.charAt(0).toLocaleUpperCase("pl-PL")}</span>`
+      : html`<span class="sl" aria-hidden="true">${name.charAt(0).toLocaleUpperCase("pl-PL")}</span>`}
+    <b>${name}</b>
     ${it.description ? html`<small>${it.description}</small>` : nothing}
   </button>`;
 }
@@ -76,17 +82,21 @@ function bySection(cat: Catalog | null, items: ShopItem[]): Array<[string, ShopI
   return [...groups].filter(([, v]) => v.length);
 }
 
-function add(ctx: Ctx, list: string, items: ShopItem[], text: string) {
+function add(ctx: Ctx, list: string, cat: Catalog | null, items: ShopItem[], text: string) {
   const { name, spec } = parseEntry(text);
   if (!name) return;
-  const open = items.find((i) => i.status === "needs_action" && sameName(i.summary, name));
-  if (open && !spec) return ctx.actions.toast(`${open.summary} już jest na liście`);
-  const known = open ?? items.find((i) => sameName(i.summary, name));
+  const same = (i: ShopItem) => sameName(i.summary, name) || sameName(shownName(cat, i.summary), name);
+  const open = items.find((i) => i.status === "needs_action" && same(i));
+  if (open && !spec) return ctx.actions.toast(`${shownName(cat, open.summary)} już jest na liście`);
+  const known = open ?? items.find(same);
   if (known)
-    ctx.actions.call("todo", "update_item", {
+    return ctx.actions.call("todo", "update_item", {
       entity_id: list, item: known.uid, status: "needs_action", ...(spec ? { description: spec } : {}),
     });
-  else ctx.actions.call("todo", "add_item", { entity_id: list, item: name, ...(spec ? { description: spec } : {}) });
+  // Produkt ze słownika Hearth idzie do Bring! pod swoim kluczem — inaczej byłby własnym produktem bez ikony w aplikacji.
+  const extra = catalogItem(cat, name);
+  const item = extra?.extra ? extra.key : name;
+  ctx.actions.call("todo", "add_item", { entity_id: list, item, ...(spec ? { description: spec } : {}) });
 }
 
 function catalogBrowser(ctx: Ctx, list: string, cat: Catalog, items: ShopItem[]): TemplateResult {
@@ -100,7 +110,7 @@ function catalogBrowser(ctx: Ctx, list: string, cat: Catalog, items: ShopItem[])
       const it = onList(i.name);
       return html`<button type="button" class="stile cat ${it ? "" : "off"}" aria-pressed=${it ? "true" : "false"}
           aria-label="${i.name}: ${it ? "usuń z listy" : "dodaj do listy"}"
-          @click=${() => (it ? ctx.actions.call("todo", "update_item", { entity_id: list, item: it.uid, status: "completed" }) : add(ctx, list, items, i.name))}>
+          @click=${() => (it ? ctx.actions.call("todo", "update_item", { entity_id: list, item: it.uid, status: "completed" }) : add(ctx, list, cat, items, i.name))}>
         <img alt="" loading="lazy" src=${iconUrl(i.key)} @error=${(e: Event) => ((e.target as HTMLElement).hidden = true)} />
         <b>${i.name}</b>
       </button>`;
@@ -129,7 +139,7 @@ function shoppingList(ctx: Ctx, other: boolean): TemplateResult | typeof nothing
   const kto = akt ? ctx.hass.states[akt]?.attributes.last_activity_by : undefined;
   const kiedy = akt ? st(ctx, akt) : undefined;
   const katalog = ctx.ui["zakupy.katalog"] !== "0" && cat;
-  const podpowiedzi = [...new Set([...done.map((i) => i.summary), ...(cat?.items.map((i) => i.name) ?? [])])];
+  const podpowiedzi = [...new Set([...done.map((i) => shownName(cat, i.summary)), ...(cat?.items.map((i) => i.name) ?? [])])];
   return html`<section class="sec">
     <div class="shop">
       <div class="shophead">
@@ -143,7 +153,7 @@ function shoppingList(ctx: Ctx, other: boolean): TemplateResult | typeof nothing
       <form class="shopadd" @submit=${(e: Event) => {
         e.preventDefault();
         const inp = (e.target as HTMLFormElement).elements.namedItem("produkt") as HTMLInputElement;
-        add(ctx, list, items ?? [], inp.value);
+        add(ctx, list, cat, items ?? [], inp.value);
         inp.value = "";
       }}>
         <input name="produkt" type="text" autocomplete="off" enterkeyhint="done" list="zakupy-podpowiedzi"
