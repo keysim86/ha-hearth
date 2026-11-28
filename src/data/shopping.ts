@@ -103,7 +103,7 @@ const norm = (s: string) => s.trim().toLocaleLowerCase("pl-PL");
 const EXTRA: Record<string, Array<{ key: string; name: string; section: string }>> = {
   "pl-PL": [
     { key: "Chiasamen", name: "Nasiona chia", section: "Składniki i przyprawy" },
-    { key: "Kidneybohnen", name: "Fasola czerwona", section: "Składniki i przyprawy" },
+    { key: "Kidneybohnen", name: "Fasola", section: "Składniki i przyprawy" },
     { key: "Schokoriegel", name: "Czekolada", section: "Przekąski i słodycze" },
   ],
 };

@@ -7,10 +7,12 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.25.2] - 2026-11-28
+
 ### Naprawiono
-- **Zakupy: produkty Bring! po niemiecku** (np. „Chiasamen”, „Kidneybohnen”, „Schokoriegel”). Aplikacja Bring! zna
-  więcej produktów niż publiczny słownik, z którego korzysta integracja HA, więc takie pozycje przychodzą pod
-  niemieckim kluczem. Hearth ma teraz własny słownik dla nich (nazwa i dział po polsku), a dodane z panelu trafiają
+- **Zakupy: produkty Bring! po niemiecku** — „Chiasamen”, „Kidneybohnen” i „Schokoriegel” są teraz po polsku
+  (Nasiona chia, Fasola, Czekolada). Aplikacja Bring! zna więcej produktów niż publiczny słownik, z którego korzysta
+  integracja HA, więc takie pozycje przychodzą pod niemieckim kluczem. Hearth ma teraz własny słownik dla nich (nazwa i dział po polsku), a dodane z panelu trafiają
   do Bring! pod kluczem produktu. Kafelek bez ikony w Bring! pokazuje literę zamiast pustego pola.
 
 ## [0.25.1] - 2026-11-25
