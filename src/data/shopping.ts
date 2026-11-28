@@ -104,7 +104,7 @@ const EXTRA: Record<string, Array<{ key: string; name: string; section: string }
   "pl-PL": [
     { key: "Chiasamen", name: "Nasiona chia", section: "Składniki i przyprawy" },
     { key: "Kidneybohnen", name: "Fasola czerwona", section: "Składniki i przyprawy" },
-    { key: "Schokoriegel", name: "Baton czekoladowy", section: "Przekąski i słodycze" },
+    { key: "Schokoriegel", name: "Czekolada", section: "Przekąski i słodycze" },
   ],
 };
 
