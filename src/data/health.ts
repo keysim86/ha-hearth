@@ -77,6 +77,22 @@ export type Daily = Array<[string, number]>;
 /** Dzień w strefie przeglądarki jako „RRRR-MM-DD”. */
 export const dayKey = (t: number) => new Date(t).toLocaleDateString("sv-SE");
 export const dayStart = (d: string) => new Date(`${d}T00:00:00`).getTime();
+
+/** Okno tempa „ostatnio” — 3 miesiące: miesiąc za bardzo skacze od wahań wody, tempo od startu zawyżają pierwsze
+ *  miesiące redukcji. */
+export const RECENT_PACE_DAYS = 90;
+
+/** Tempo zmiany wagi w kg na tydzień (dodatnie = spadek) z trendu liniowego pomiarów z ostatnich `days` dni do `until`
+ *  — regresja, żeby jeden nietypowy pomiar na końcu okna nie przesuwał wyniku. null, gdy pomiary obejmują < 4 tygodni. */
+export function recentPace(w: Daily, until: string, days = RECENT_PACE_DAYS): number | null {
+  const end = dayStart(until);
+  const pts = w.filter(([d]) => d <= until && dayStart(d) >= end - days * 864e5).map(([d, v]) => [dayStart(d) / 864e5, v]);
+  if (pts.length < 5 || pts[pts.length - 1][0] - pts[0][0] < 28) return null;
+  const mx = pts.reduce((a, [x]) => a + x, 0) / pts.length, my = pts.reduce((a, [, y]) => a + y, 0) / pts.length;
+  const sxx = pts.reduce((a, [x]) => a + (x - mx) ** 2, 0);
+  const slope = pts.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0) / sxx;
+  return Math.round(-slope * 7 * 100) / 100;
+}
 const value = (r: Row) => r.mean ?? r.state;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 

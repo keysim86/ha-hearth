@@ -7,6 +7,12 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmieniono
+- **Zdrowie → Waga: tempo z ostatnich 3 miesięcy.** Kafelek „Średnie tempo” liczył od startu, więc gdy redukcja
+  zwalnia, zawyżał tempo i prognozy wychodziły za wcześnie. Teraz kafelek „Tempo (3 mies.)” pokazuje trend
+  (regresja liniowa) pomiarów z ostatnich 90 dni, a tempo od startu jest w podpisie. Z tego tempa liczą się też
+  prognozy celów i „Do normy BMI”. Przy krótszej historii (mniej niż 4 tygodnie pomiarów w oknie) zostaje tempo od startu.
+
 ## [0.25.2] - 2026-11-28
 
 ### Naprawiono

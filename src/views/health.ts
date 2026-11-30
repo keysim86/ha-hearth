@@ -25,6 +25,7 @@ import {
   monthlyAvg,
   monthlyBalances,
   readings,
+  recentPace,
   weekKey,
   weeklyBalances,
   withToday,
@@ -174,6 +175,9 @@ function weightPage(ctx: Ctx, p: HealthProfile, w: Daily, body: BodySeries | nul
   const loss = Math.round((startW - cur) * 100) / 100;
   const days = Math.max(0, Math.round((dayStart(curDay) - dayStart(startDay)) / 864e5));
   const weekly = days >= 7 ? Math.round((loss / (days / 7)) * 100) / 100 : null;
+  // Prognozy z tempa ostatnich 3 miesięcy — tempo od startu zawyża je, gdy redukcja zwalnia; bez 3 miesięcy danych od startu.
+  const recent = recentPace(w, curDay);
+  const paceKg = recent ?? weekly;
   const h = heightCm(ctx, p);
   const goals = [...(p.goals ?? [])].filter((g) => num(g.weight) !== null);
   const next = goals.filter((g) => cur > g.weight).sort((a, b) => b.weight - a.weight)[0];
@@ -191,13 +195,16 @@ function weightPage(ctx: Ctx, p: HealthProfile, w: Daily, body: BodySeries | nul
     cell(`Aktualnie (${dm(curDay)})`, fmt(cur, 2, "kg"), "ostatni pomiar", "var(--frost)"),
     cell("Łączna zmiana", lossText(loss, 2, "kg"), `przez ${days} dni`, lossColor(loss)),
     cell("Zmiana %", lossText(Math.round((loss / startW) * 1000) / 10, 1, "%"), "masy startowej", lossColor(loss)),
-    cell("Średnie tempo", weekly === null ? "—" : lossText(weekly, 2, "kg"), "na tydzień", lossColor(weekly)),
+    recent === null
+      ? cell("Średnie tempo", weekly === null ? "—" : lossText(weekly, 2, "kg"), "na tydzień", lossColor(weekly))
+      : cell("Tempo (3 mies.)", lossText(recent, 2, "kg"),
+          `na tydzień${weekly === null ? "" : ` · od startu ${lossText(weekly, 2, "kg")}`}`, lossColor(recent)),
   ];
   if (h) {
     const normKg = 25 * (h / 100) ** 2;
     const toNorm = Math.max(0, Math.round((cur - normKg) * 10) / 10);
     tiles.push(cell("Do normy BMI 25", toNorm > 0 ? `−${nf(toNorm, 1)} kg` : "✓ w normie",
-      toNorm > 0 && weekly && weekly > 0 ? `prognoza: ${inDays(Math.round((toNorm / weekly) * 7))}` : `norma ≤ ${nf(normKg, 1)} kg`, toNorm > 0 ? "var(--warn)" : "var(--ok)"));
+      toNorm > 0 && paceKg && paceKg > 0 ? `prognoza: ${inDays(Math.round((toNorm / paceKg) * 7))}` : `norma ≤ ${nf(normKg, 1)} kg`, toNorm > 0 ? "var(--warn)" : "var(--ok)"));
   }
   if (goals.length)
     tiles.push(next
@@ -245,7 +252,7 @@ function weightPage(ctx: Ctx, p: HealthProfile, w: Daily, body: BodySeries | nul
     const dLeft = g.date ? Math.round((dayStart(g.date) - startOfDay().getTime()) / 864e5) : null;
     const reached = done ? w.find(([, v]) => v <= g.weight)?.[0] : undefined;
     const pace = dLeft === null ? "" : ` · ${dLeft} dni · ${dLeft > 0 ? `${nf(left / (dLeft / 7), 2)} kg/tydz.` : "termin minął"}`;
-    const forecast = weekly && weekly > 0 ? ` · prognoza: ${inDays(Math.round((left / weekly) * 7))}` : "";
+    const forecast = paceKg && paceKg > 0 ? ` · prognoza: ${inDays(Math.round((left / paceKg) * 7))}` : "";
     return html`<div class="goal">
       <div class="glab"><span>${done ? "✓ " : ""}${g.label} — ${nf(g.weight, 1)} kg</span><b>${pct}%</b></div>
       <div class="gbar"><i style="width:${pct}%;background:${g.color || "var(--ok)"}"></i></div>
