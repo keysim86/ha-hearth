@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-11-30
+
 ### Zmieniono
 - **Zdrowie → Waga: tempo z ostatnich 3 miesięcy.** Kafelek „Średnie tempo” liczył od startu, więc gdy redukcja
   zwalnia, zawyżał tempo i prognozy wychodziły za wcześnie. Teraz kafelek „Tempo (3 mies.)” pokazuje trend
