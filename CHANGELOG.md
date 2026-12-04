@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-04
+
 ### Naprawiono
 - **Ciepło: wykres 24 h także w pokojach bez osobnego czujnika** — gdy temperaturę mierzy sama głowica (kafelki
   i lista), wykres powstaje z historii termostatu (`current_temperature`).
