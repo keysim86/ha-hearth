@@ -7,6 +7,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Naprawiono
+- **Technika → Proxmox: czas działania** węzła, maszyn i kontenerów znowu się wyświetla (czujniki z klasą
+  urządzenia `uptime`).
+
 ## [0.30.0] - 2026-12-04
 
 ### Dodano

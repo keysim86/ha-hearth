@@ -20,6 +20,9 @@ function bar(pct: number | null) {
   return html`<span class="pxbar"><span class="pmbar"><i style="width:${Math.min(100, pct).toFixed(0)}%;background:${col}"></i></span><b>${round(pct)}%</b></span>`;
 }
 
+// Czas pracy: nowsze HA dają czujnik z klasą „uptime” bez klucza tłumaczenia, starsze — klucz *uptime*.
+const isUptime = (ctx: Ctx) => (tk: string, id: string) => /uptime/.test(tk) || ctx.hass.states[id]?.attributes.device_class === "uptime";
+
 function uptimeText(ctx: Ctx, id?: string): string {
   if (!id) return "—";
   const s = ctx.hass.states[id]?.state;
@@ -53,7 +56,7 @@ export function proxmoxView(ctx: Ctx): TemplateResult {
     const cpu = num(h.states[pick(ctx, n.ents, (tk, id) => /cpu/.test(tk) || /_cpu_usage$/.test(id)) ?? ""]?.state);
     const mem = num(h.states[pick(ctx, n.ents, (tk) => /memory_percentage|memory_used_percentage/.test(tk)) ?? ""]?.state);
     const disk = num(h.states[pick(ctx, n.ents, (tk, id) => /disk.*percentage|zajetosc_dysku/.test(`${tk} ${id}`)) ?? ""]?.state);
-    const up = pick(ctx, n.ents, (tk) => /uptime/.test(tk));
+    const up = pick(ctx, n.ents, isUptime(ctx));
     const vms = guests.filter((g) => /vm/i.test(g.kind)), lxcs = guests.filter((g) => /container|lxc/i.test(g.kind));
     return html`<div class="ocell"><span class="hlabel">Węzeł ${n.name}</span>
       <div class="row"><span>Procesor</span>${bar(cpu)}</div>
@@ -101,7 +104,7 @@ export function proxmoxView(ctx: Ctx): TemplateResult {
     const mem = realMem ? num(h.states[realMem].state) : num(h.states[pick(ctx, g.ents, (tk) => /memory_percentage$/.test(tk)) ?? ""]?.state);
     const dUsed = num(h.states[pick(ctx, g.ents, (tk) => /_disk$/.test(tk) && !/max/.test(tk)) ?? ""]?.state);
     const dMax = num(h.states[pick(ctx, g.ents, (tk) => /_max_disk$/.test(tk)) ?? ""]?.state);
-    const up = pick(ctx, g.ents, (tk) => /uptime/.test(tk));
+    const up = pick(ctx, g.ents, isUptime(ctx));
     return html`<div class="pxrow ${on ? "" : "off"}">
       <span class="pxname"><span class="dot ${on ? "ok" : "warn"}"></span><b>${g.name}</b><small>${/container|lxc/i.test(g.kind) ? "kontener" : "maszyna"} · ${on ? `działa ${uptimeText(ctx, up)}` : "zatrzymana"}</small></span>
       <span class="pxm"><small>CPU</small>${on ? bar(cpu) : html`<span class="hsub">—</span>`}</span>
