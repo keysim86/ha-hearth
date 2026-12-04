@@ -1,6 +1,6 @@
 // Ciepło → Kocioł. Strona główna dla domu: stan kotła, ciepła woda, ciśnienie i program jednym rzutem oka, termostaty.
 // Strony tylko dla administratora HA: Program tygodnia (harmonogramy sterownika przez ebusd — odczyt MQTT wymaga
-// administratora) i Serwis (podzespoły, parametry, temperatury z 24 h, nastawy). Gaz jest w Zużycie → Gaz.
+// administratora) i Serwis (podzespoły, parametry, temperatury z 24 h, nastawy, histereza głowic). Gaz jest w Zużycie → Gaz.
 
 import { html, nothing, type TemplateResult } from "lit";
 import { f1, num, round } from "../format";
@@ -222,6 +222,45 @@ function settings(ctx: Ctx): TemplateResult | typeof nothing {
   </div></section>`;
 }
 
+/**
+ * Histereza głowic (Sonoff TRV-ZBT: number …_temperature_accuracy, wartości ujemne −1,0…−0,2).
+ * Pokazywana dodatnio: o ile temperatura ma spaść poniżej celu, żeby głowica znów otworzyła zawór.
+ */
+function trvHysteresis(ctx: Ctx): TemplateResult | typeof nothing {
+  const h = ctx.hass;
+  const areaName = (id: string) => {
+    const e = h.entities?.[id];
+    const area = e?.area_id ?? (e?.device_id ? h.devices?.[e.device_id]?.area_id : undefined);
+    return (area ? h.areas?.[area]?.name : undefined) ?? entityName(h, id);
+  };
+  const value = (id: string) => ctx.pending.get(id) ?? num(st(ctx, id));
+  const heads = Object.keys(h.states)
+    .filter((id) => id.startsWith("number.") && id.endsWith("_temperature_accuracy") && value(id) !== null)
+    .map((id) => ({ id, name: areaName(id) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pl"));
+  if (!heads.length) return nothing;
+  const values = heads.map((x) => value(x.id)!);
+  const same = values.every((v) => Math.abs(v - values[0]) < 0.001);
+  const fmt = (v: number) => `${f1(Math.abs(v))} °C`;
+  // Wszystkie naraz: od wspólnej wartości, a przy różnych — od skrajnej po tej stronie, w którą się idzie.
+  // Znak ujemny encji: większa histereza = mniejsza (bardziej ujemna) wartość.
+  const all = (dir: 1 | -1) => {
+    const base = dir > 0 ? Math.min(...values) : Math.max(...values);
+    const target = base - dir * (num(h.states[heads[0].id].attributes.step) ?? 0.2);
+    heads.forEach((x, i) => ctx.actions.stepNumber(x.id, target - values[i]));
+  };
+  const row = (label: string, text: string, less: () => void, more: () => void) => html`<div class="prof setrow"><span class="pl">${label}</span>
+    <span class="step"><button type="button" aria-label="${label}: mniejsza histereza" @click=${less}>−</button>
+      <output>${text}</output>
+      <button type="button" aria-label="${label}: większa histereza" @click=${more}>+</button></span></div>`;
+  const stepOf = (id: string) => num(h.states[id].attributes.step) ?? 0.2;
+  return html`<section class="sec"><h2>Histereza głowic <small>${heads.length}</small></h2><div class="ocell list">
+    ${row("Wszystkie głowice", same ? fmt(values[0]) : "różne", () => all(-1), () => all(1))}
+    ${heads.map((x) => row(x.name, fmt(value(x.id)!), () => ctx.actions.stepNumber(x.id, stepOf(x.id)), () => ctx.actions.stepNumber(x.id, -stepOf(x.id))))}
+    <span class="hsub">O tyle temperatura spada poniżej celu, zanim głowica znów zacznie grzać. Przy włączonej płynnej regulacji (PID) głowica może to pomijać.</span>
+  </div></section>`;
+}
+
 const EMPTY = html`<div class="empty">Brak danych kotła. Wskaż encje w opcjach Hearth (sekcja Kocioł) — np. z ebusd.</div>`;
 
 /**
@@ -235,7 +274,7 @@ export function boilerView(ctx: Ctx, page?: string, gasLink?: PageLink): Templat
     return s === nothing ? html`<div class="empty">Sterownik nie podał jeszcze harmonogramów (ebusd przez MQTT). Zajrzyj za chwilę.</div>` : html`${s}`;
   }
   if (page === "serwis") {
-    const parts = [service(ctx), settings(ctx)];
+    const parts = [service(ctx), settings(ctx), trvHysteresis(ctx)];
     return parts.every((p) => p === nothing) ? EMPTY : html`${parts}`;
   }
   const thermos = [thermostat(ctx, o.climate_heating, "Ogrzewanie"), thermostat(ctx, o.climate_dhw, "Ciepła woda", o.dhw_temperature)];

@@ -7,6 +7,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Ciepło → Kocioł → Serwis: histereza głowic termostatycznych** — każda głowica osobno i przycisk dla wszystkich
+  naraz (encje `number.*_temperature_accuracy`, np. Sonoff TRV-ZBT).
+
 ## [0.26.0] - 2026-11-30
 
 ### Zmieniono
