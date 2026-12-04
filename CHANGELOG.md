@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-04
+
 ### Zmieniono
 - **Nastawy instalatorskie: potwierdzenie w karcie** (pod zmienianym wierszem, w stylu panelu) zamiast
   okienka przeglądarki.
