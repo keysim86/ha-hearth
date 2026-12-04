@@ -7,7 +7,7 @@ import { sumPeriods } from "../history";
 import { areaOf } from "../model";
 import { activity } from "../svg";
 import type { Hass, Options } from "../types";
-import { cleanName, entityName, since, sinceLabel, st, valueText, type Ctx } from "./common";
+import { askBar, cleanName, entityName, since, sinceLabel, st, valueText, type Ctx } from "./common";
 
 const PLATFORMS = ["home_connect", "hon", "ecowater_softener", "tuya_local"];
 const bulb = html`<svg class="chipico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Zm-3 18h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1Z"></path></svg>`;
@@ -127,7 +127,10 @@ function fridge(ctx: Ctx, a: Appliance): TemplateResult {
     ${modes.length
       ? html`<span class="hlabel">Tryby</span><div class="chips">${modes.map(([id, label, confirm]) => html`<button type="button"
           class="mchip ${st(ctx, id) === "on" ? "on" : ""}" aria-pressed=${st(ctx, id) === "on" ? "true" : "false"}
-          @click=${() => (!confirm || st(ctx, id) === "on" || window.confirm(`Włączyć tryb ${label.toLowerCase()}?`)) && ctx.actions.toggleEntity(id!)}>${label}</button>`)}</div>`
+          @click=${() => {
+            if (!confirm || st(ctx, id) === "on") return ctx.actions.toggleEntity(id!);
+            ctx.actions.ask({ key: `mode:${id}`, ok: "Włącz", text: `Włączyć tryb ${label.toLowerCase()}?`, run: () => ctx.actions.toggleEntity(id!) });
+          }}>${label}</button>`)}</div>${modes.map(([id]) => askBar(ctx, `mode:${id}`))}`
       : nothing}
     ${lights.length
       ? html`<span class="hlabel">Światło</span><div class="chips">${lights.map((id) => html`<button type="button" class="mchip ${st(ctx, id) === "on" ? "on" : ""}"
@@ -179,10 +182,11 @@ function care(ctx: Ctx, base: string, items: CareItem[]): TemplateResult | typeo
         <div class="row"><span>${c.label}<small>${ok ? `${round(c.n!)} z ${round(c.limit!)} cykli · ` : ""}ostatnio ${dmy(h.states[c.id].attributes.ostatnio as string)}</small></span>
           <b style="color:${color}">${text}</b>
           ${c.button
-            ? html`<button class="btn" type="button" @click=${() => window.confirm(`Zapisać: ${c.done}?`) && ctx.actions.call("input_button", "press", { entity_id: c.button })}>Zrobione</button>`
+            ? html`<button class="btn" type="button" @click=${() => ctx.actions.ask({ key: `care:${c.button}`, ok: "Zapisz", text: `Zapisać: ${c.done}?`, run: () => ctx.actions.call("input_button", "press", { entity_id: c.button }) })}>Zrobione</button>`
             : nothing}
         </div>
         <span class="pmbar"><i style="width:${(Math.min(1, frac) * 100).toFixed(0)}%;background:${color}"></i></span>
+        ${askBar(ctx, `care:${c.button}`)}
       </div>`;
     })}
     ${h.states[tabs]
@@ -325,8 +329,12 @@ function airfryer(ctx: Ctx, a: Appliance): TemplateResult {
     </div>
     <div class="acts">
       ${cooking ? html`<button class="btn ${cooks ? "" : "hot"}" type="button" ?disabled=${offline || (!on && !cooks)} @click=${start}>${cooks ? "Zatrzymaj" : "Start"}</button>` : nothing}
-      ${power ? html`<button class="btn" type="button" ?disabled=${offline} @click=${() => (!cooks || window.confirm("Wyłączyć frytkownicę w trakcie pracy?")) && ctx.actions.toggleEntity(power)}>${on ? "Wyłącz" : "Włącz"}</button>` : nothing}
+      ${power ? html`<button class="btn" type="button" ?disabled=${offline} @click=${() => {
+        if (!cooks) return ctx.actions.toggleEntity(power);
+        ctx.actions.ask({ key: `power:${power}`, ok: "Wyłącz", text: "Wyłączyć frytkownicę w trakcie pracy?", run: () => ctx.actions.toggleEntity(power) });
+      }}>${on ? "Wyłącz" : "Włącz"}</button>` : nothing}
     </div>
+    ${power ? askBar(ctx, `power:${power}`) : nothing}
     ${problem ? html`<div class="row"><span>Usterka urządzenia</span><b class="alarm">tak</b></div>` : nothing}
   </div>`;
 }

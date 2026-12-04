@@ -5,7 +5,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { f1, num, round } from "../format";
 import { multiLine } from "../svg";
-import { entityName, roll, st, timeSel, type Ctx } from "./common";
+import { askBar, entityName, roll, st, timeSel, type Ctx } from "./common";
 import { gasToday, gasView } from "./gas";
 import { boilerState } from "./house";
 import { DAY_PL, DAY_SHORT, toMin, type Circuit, type Slot } from "../data/ebusd";
@@ -282,22 +282,17 @@ function installer(ctx: Ctx): TemplateResult | typeof nothing {
         el.value = value; // do czasu potwierdzenia sterownika lista pokazuje stan bieżący
         const from = opts.find(([v]) => v === value)?.[1] ?? value;
         if (to === value) return ctx.actions.ask(null);
-        ctx.actions.ask({ key: id, from, to: text, run: () => {
+        ctx.actions.ask({ key: id, ok: "Zmień", text: html`Ustawienie instalatorskie. Zmienić z <b>${from}</b> na <b>${text}</b>?`, run: () => {
           if (isNumber) ctx.actions.call(domain, "set_value", { entity_id: id, value: Number(to) });
           else ctx.actions.call(domain, "select_option", { entity_id: id, option: to });
           ctx.actions.toast(`Zapisuję: ${name} → ${text}`);
         } });
       };
-      const ask = ctx.ask?.key === id ? ctx.ask : null;
       return html`<div class="prof setrow"><span class="pl">${name}</span>
         <span class="tsel"><select aria-label=${name} .value=${live(value)} @change=${change}>
           ${opts.map(([v, t]) => html`<option value=${v} ?selected=${v === value}>${t}</option>`)}
         </select></span></div>
-        ${ask
-          ? html`<div class="askbar" role="alert"><span>Ustawienie instalatorskie. Zmienić z <b>${ask.from}</b> na <b>${ask.to}</b>?</span>
-              <span class="askacts"><button class="btn" type="button" @click=${() => ctx.actions.ask(null)}>Anuluj</button>
-              <button class="btn hot" type="button" @click=${() => { ctx.actions.ask(null); ask.run(); }}>Zmień</button></span></div>`
-          : nothing}`;
+        ${askBar(ctx, id)}`;
     })}
   </div></section>`;
 }

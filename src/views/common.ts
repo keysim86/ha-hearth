@@ -72,10 +72,21 @@ export interface Actions {
 }
 
 export interface Ask {
+  /** Miejsce, pod którym stoi potwierdzenie — to samo przekazuje się do askBar. */
   key: string;
-  from: string;
-  to: string;
+  text: TemplateResult | string;
+  /** Napis na przycisku potwierdzającym. */
+  ok: string;
   run: () => void;
+}
+
+/** Potwierdzenie w karcie (zamiast okienka przeglądarki): rysuje się tylko w miejscu, o które chodzi. */
+export function askBar(ctx: Ctx, key: string): TemplateResult | typeof nothing {
+  const a = ctx.ask?.key === key ? ctx.ask : null;
+  if (!a) return nothing;
+  return html`<div class="askbar" role="alert"><span>${a.text}</span>
+    <span class="askacts"><button class="btn" type="button" @click=${() => ctx.actions.ask(null)}>Anuluj</button>
+      <button class="btn hot" type="button" @click=${() => { ctx.actions.ask(null); a.run(); }}>${a.ok}</button></span></div>`;
 }
 
 export interface Ctx {

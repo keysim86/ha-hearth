@@ -3,7 +3,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { num, round } from "../format";
 import { camImg } from "./cameras";
-import { cleanName, deviceEntities, deviceName, entityName, holdButton, since, sinceLabel, st, valueText, type Ctx } from "./common";
+import { askBar, cleanName, deviceEntities, deviceName, entityName, holdButton, since, sinceLabel, st, valueText, type Ctx } from "./common";
 
 const find = (ctx: Ctx, ids: string[], re: RegExp, cls?: string) =>
   ids.find((e) => (!cls || ctx.hass.states[e]?.attributes.device_class === cls) && re.test(`${e} ${ctx.hass.states[e]?.attributes.friendly_name ?? ""}`));
@@ -171,7 +171,8 @@ export function robotsView(ctx: Ctx, tick: number): TemplateResult {
         <button class="btn" type="button" ?disabled=${s.state === "docked"} @click=${() => act(mower ? "dock" : "return_to_base")}>Do stacji</button>
       </div>
       ${zones.length ? html`<div class="acts">${zones.map((z, i) => html`<button class="btn" type="button" ?disabled=${busy}
-          @click=${() => window.confirm(`Kosić strefę ${i + 1}?`) && ctx.actions.call("button", "press", { entity_id: z })}>Koś strefę ${i + 1}</button>`)}</div>` : nothing}
+          @click=${() => ctx.actions.ask({ key: `zone:${z}`, ok: "Koś", text: `Kosić strefę ${i + 1}?`, run: () => ctx.actions.call("button", "press", { entity_id: z }) })}>Koś strefę ${i + 1}</button>`)}</div>
+        ${zones.map((z) => askBar(ctx, `zone:${z}`))}` : nothing}
       ${fan.length ? html`<span class="hlabel">Moc ssania</span><div class="chips">${fan.map((f) => html`<button type="button" class="mchip ${s.attributes.fan_speed === f ? "on" : ""}"
           @click=${() => act("set_fan_speed", { fan_speed: f })}>${ENUM_PL[f] ?? f}</button>`)}</div>` : nothing}
       <span class="hlabel">Teraz</span>${NOW_KEYS.map(row)}
@@ -179,7 +180,9 @@ export function robotsView(ctx: Ctx, tick: number): TemplateResult {
       ${wear.length ? html`<span class="hlabel">Materiały eksploatacyjne</span>${wear.map((w) => html`<div class="wear">
           <span>${LABEL[`${w.base}_remaining`]?.[k] ?? entityName(h, w.e)}<small class="sub">zostało ${w.left === null ? "—" : `${round(w.left)} h`}</small></span>
           <span class="pmbar"><i style="width:${(w.pct ?? 0).toFixed(0)}%;background:${(w.pct ?? 100) < 10 ? "var(--crit)" : (w.pct ?? 100) < 25 ? "var(--warn)" : "var(--ok)"}"></i></span>
-          ${w.reset ? html`<button class="btn" type="button" @click=${() => window.confirm(`Wyzerować licznik: ${LABEL[`${w.base}_remaining`]?.[k] ?? w.base}? (po wymianie)`) && ctx.actions.call("button", "press", { entity_id: w.reset })}>Reset</button>` : nothing}
+          ${w.reset ? html`<button class="btn" type="button" @click=${() => ctx.actions.ask({ key: `reset:${w.reset}`, ok: "Wyzeruj", text: `Wyzerować licznik: ${LABEL[`${w.base}_remaining`]?.[k] ?? w.base}? (po wymianie)`,
+            run: () => ctx.actions.call("button", "press", { entity_id: w.reset }) })}>Reset</button>
+          ${askBar(ctx, `reset:${w.reset}`)}` : nothing}
         </div>`)}` : nothing}
     </div>`;
   })}</div></section>`;

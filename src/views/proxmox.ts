@@ -2,7 +2,7 @@
 
 import { html, nothing, type TemplateResult } from "lit";
 import { duration, num, round } from "../format";
-import { cleanName, deviceEntities, valueText, type Ctx } from "./common";
+import { askBar, cleanName, deviceEntities, valueText, type Ctx } from "./common";
 
 interface Guest {
   device: string;
@@ -71,7 +71,11 @@ export function proxmoxView(ctx: Ctx): TemplateResult {
     const btn = pick(ctx, g.ents, (tk, id) => id.startsWith("button.") && (what === "reboot" ? h.states[id]?.attributes.device_class === "restart" : tk === what));
     if (!btn) return nothing;
     return html`<button class="btn ${what === "start" ? "hot" : ""}" type="button"
-      @click=${() => (!ask || window.confirm(`${label}: ${g.name}?`)) && ctx.actions.call("button", "press", { entity_id: btn })}>${label}</button>`;
+      @click=${() => {
+        const run = () => ctx.actions.call("button", "press", { entity_id: btn });
+        if (!ask) return run();
+        ctx.actions.ask({ key: `px:${g.device}`, ok: label, text: `${label}: ${g.name}?`, run });
+      }}>${label}</button>`;
   };
 
   // Dyski z własnych czujników (opcja) albo z konwencji sensor.<maszyna>_dysk_zajety / _dysk_rozmiar.
@@ -111,7 +115,7 @@ export function proxmoxView(ctx: Ctx): TemplateResult {
       <span class="pxm" title=${realMem ? "Z wnętrza systemu (bez pamięci podręcznej)" : vmNoReal ? "Z Proxmoxa — dla maszyny wirtualnej to pamięć przydzielona, nie zużyta" : "Z Proxmoxa"}><small>RAM${vmNoReal ? " *" : ""}</small>${on ? bar(mem) : html`<span class="hsub">—</span>`}</span>
       <span class="pxm"><small>Dysk</small>${diskCell(g, dUsed, dMax)}</span>
       <span class="acts">${on ? html`${press(g, "reboot", "Restart", true)}${press(g, "shutdown", "Wyłącz", true)}` : press(g, "start", "Uruchom", false)}</span>
-    </div>`;
+    </div>${askBar(ctx, `px:${g.device}`)}`;
   });
 
   const stor = storage.map((sg) => {

@@ -7,6 +7,14 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmieniono
+- **Wszystkie potwierdzenia są w karcie** zamiast w okienku przeglądarki: restart i wyłączanie maszyn,
+  aktualizacje i PoE, ukrywanie przesyłki, tryby lodówki, konserwacja zmywarki, frytkownica, koszenie strefy
+  i zerowanie liczników robota.
+
+### Naprawiono
+- **Wykres liniowy na telefonie** (np. Kocioł → Serwis): opis dołu osi nie nachodzi już na legendę.
+
 ## [0.30.1] - 2026-12-04
 
 ### Zmieniono

@@ -4,7 +4,7 @@ import { html, type TemplateResult } from "lit";
 import { duration, f1, num, round } from "../format";
 import { sumPeriods } from "../history";
 import { activity, multiLine } from "../svg";
-import { cleanName, deviceName, entityName, sinceLabel, st, unitOf, type Ctx } from "./common";
+import { askBar, cleanName, deviceName, entityName, sinceLabel, st, unitOf, type Ctx } from "./common";
 
 export function speedIds(ctx: Ctx): string[] {
   if (ctx.opts.net_speed?.length) return ctx.opts.net_speed;
@@ -46,9 +46,9 @@ export function networkView(ctx: Ctx): TemplateResult {
       return html`<div class="row upd"><span><b>${cleanName(deviceName(h, id) ?? entityName(h, id))}</b><small class="sub">${a.installed_version ?? "—"}${avail ? ` → ${a.latest_version}` : ""}</small></span>
         ${avail
           ? canInstall
-            ? html`<button class="btn hot" type="button" @click=${() => window.confirm(`Zainstalować aktualizację: ${entityName(h, id)}?`) && ctx.actions.call("update", "install", { entity_id: id })}>Zainstaluj</button>`
+            ? html`<button class="btn hot" type="button" @click=${() => ctx.actions.ask({ key: `update:${id}`, ok: "Zainstaluj", text: `Zainstalować aktualizację: ${entityName(h, id)}?`, run: () => ctx.actions.call("update", "install", { entity_id: id }) })}>Zainstaluj</button>`
             : html`<b style="color:var(--warn)">dostępna</b>`
-          : html`<span class="hsub">aktualne</span>`}</div>`;
+          : html`<span class="hsub">aktualne</span>`}</div>${askBar(ctx, `update:${id}`)}`;
     })}</div></section>`);
   }
   if (ports.length) {
@@ -64,9 +64,10 @@ export function networkView(ctx: Ctx): TemplateResult {
         const label = entityName(h, p).replace(/^(port\s*)/i, "").replace(/\s*(lan status|poe|link|internet link)$/i, "");
         return p.startsWith("switch.")
           ? html`<button type="button" class="port poe ${on ? "on" : ""}" title="PoE ${entityName(h, p)}" aria-pressed=${on ? "true" : "false"}
-              @click=${() => window.confirm(`${on ? "Wyłączyć" : "Włączyć"} PoE: ${entityName(h, p)}?`) && ctx.actions.call("switch", "toggle", { entity_id: p })}>${label}<small>PoE</small></button>`
+              @click=${() => ctx.actions.ask({ key: `poe:${p}`, ok: on ? "Wyłącz" : "Włącz", text: `${on ? "Wyłączyć" : "Włączyć"} PoE: ${entityName(h, p)}?`,
+                run: () => ctx.actions.call("switch", on ? "turn_off" : "turn_on", { entity_id: p }) })}>${label}<small>PoE</small></button>`
           : html`<span class="port ${on ? "on" : ""}" title=${entityName(h, p)}>${label}<small>${on ? "link" : "—"}</small></span>`;
-      })}</div></div>`)}</div></section>`);
+      })}</div>${list.map((p) => askBar(ctx, `poe:${p}`))}</div>`)}</div></section>`);
   }
   return parts.length ? html`${parts}` : html`<div class="empty">Wskaż w opcjach Hearth (sekcja Sieć) czujniki prędkości, łącza, aktualizacje i porty.</div>`;
 }

@@ -693,10 +693,10 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; paddi
 .thermo.veto { border-color: var(--ember); }
 .vetobar .lock { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; }
 .vetobar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--ember-soft); color: var(--ember); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
-.askbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--ember-soft); color: var(--fg); border: 1px solid color-mix(in srgb, var(--ember) 45%, transparent); border-radius: 8px; padding: 8px 10px; margin: 2px 0 6px; font-size: 14px; }
+.askbar { grid-column: 1 / -1; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--ember-soft); color: var(--fg); border: 1px solid color-mix(in srgb, var(--ember) 45%, transparent); border-radius: 8px; padding: 8px 10px; margin: 2px 0 6px; font-size: 14px; }
 .askbar b { color: var(--ember); }
 .askacts { display: flex; gap: 6px; margin-left: auto; }
-.mlabels { position: absolute; top: 10px; bottom: 34px; left: 16px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; color: var(--faint); pointer-events: none; }
+.mlabels { position: absolute; top: -2px; bottom: 0; left: 2px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; color: var(--faint); pointer-events: none; }
 .mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
 .mlegend i { display: inline-block; width: 14px; height: 3px; border-radius: 4px; margin-right: 5px; vertical-align: 3px; }
 .mlegend .tt { margin-left: auto; color: var(--faint); }

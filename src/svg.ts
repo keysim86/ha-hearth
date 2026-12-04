@@ -299,8 +299,8 @@ export function multiLine(series: Series[], o: { unit?: string; height?: number 
             ${lines.map((s) => html`<span class="bser"><i style="background:${s.color}"></i>${s.name} <b>${f(at(s.pts, t))}${u}</b></span>`)}</div>
         </div>`;
       })}
+      <div class="mlabels"><span>${f(hi)}${u}</span><span>${f(lo)}${u}</span></div>
     </div>
-    <div class="mlabels"><span>${f(hi)}${u}</span><span>${f(lo)}${u}</span></div>
     <div class="mlegend">${lines.map((s) => html`<span><i style="background:${s.color}"></i>${s.name} <b>${f(s.pts[s.pts.length - 1][1])}${u}</b></span>`)}<span class="tt">−24 h … teraz</span></div>
   </div>`;
 }

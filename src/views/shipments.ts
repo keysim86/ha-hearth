@@ -5,7 +5,7 @@
 
 import { html, nothing, svg, type TemplateResult } from "lit";
 import { DELIVERY, SHIP_DOMAIN, SHIP_STATUS, courierName, hasShipments, ignoredShipments, refreshAllButtons, shipments, type Shipment } from "../data/shipments";
-import { isChild, since, type Ctx } from "./common";
+import { askBar, isChild, since, type Ctx } from "./common";
 
 export const parcelIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg`<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"></path><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"></path><path d="m7.8 5.2 8.5 4.6"></path>`}</svg>`;
 
@@ -28,10 +28,10 @@ function card(ctx: Ctx, s: Shipment): TemplateResult {
     <span class="ship-no">${s.number}</span>
     <div class="acts">
       ${s.refresh ? html`<button class="btn" type="button" @click=${() => ctx.actions.call("button", "press", { entity_id: s.refresh })}>Odśwież</button>` : nothing}
-      <button class="btn" type="button" @click=${() =>
-        window.confirm(`Ukryć przesyłkę ${s.number}? Wróci przyciskiem „Przywróć” na dole listy.`) &&
-        ctx.actions.call(SHIP_DOMAIN, "ignore_shipment", { tracking_number: s.number })}>Ukryj</button>
+      <button class="btn" type="button" @click=${() => ctx.actions.ask({ key: `ship:${s.number}`, ok: "Ukryj", text: `Ukryć przesyłkę ${s.number}? Wróci przyciskiem „Przywróć” na dole listy.`,
+        run: () => ctx.actions.call(SHIP_DOMAIN, "ignore_shipment", { tracking_number: s.number }) })}>Ukryj</button>
     </div>
+    ${askBar(ctx, `ship:${s.number}`)}
   </article>`;
 }
 
