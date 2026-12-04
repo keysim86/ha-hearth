@@ -113,6 +113,7 @@ export interface Options {
   boiler_pump?: string | null;
   boiler_circ_pump?: string | null;
   boiler_circ_button?: string | null;
+  boiler_installer_settings?: string[];
   boiler_modulation?: string | null;
   boiler_fan_speed?: string | null;
   boiler_flow_temperature?: string | null;

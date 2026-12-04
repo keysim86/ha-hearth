@@ -9,6 +9,7 @@ import { entityName, roll, st, timeSel, type Ctx } from "./common";
 import { gasToday, gasView } from "./gas";
 import { boilerState } from "./house";
 import { DAY_PL, DAY_SHORT, toMin, type Circuit, type Slot } from "../data/ebusd";
+import { live } from "lit/directives/live.js";
 
 // Nazwy trybów jak w polskim interfejsie HA.
 const HVAC: Record<string, string> = { off: "Wyłączony", heat: "Grzanie", auto: "Automatyczny", heat_cool: "Grzanie/chłodzenie", cool: "Chłodzenie", dry: "Osuszanie", fan_only: "Tylko wentylator", eco: "Eko", electric: "Grzałka", gas: "Gaz", performance: "Wydajny", heat_pump: "Pompa ciepła", high_demand: "Duży pobór" };
@@ -249,6 +250,51 @@ function settings(ctx: Ctx): TemplateResult | typeof nothing {
 }
 
 /**
+ * Nastawy instalatorskie: tylko listy wyboru, a każda zmiana wymaga potwierdzenia (bez −/+, żeby nic
+ * nie zmieniło się od przypadkowego dotknięcia). Encja inna niż number/select jest tylko do odczytu.
+ */
+function installer(ctx: Ctx): TemplateResult | typeof nothing {
+  const ids = (ctx.opts.boiler_installer_settings ?? []).filter((id) => ctx.hass.states[id]);
+  if (!ids.length) return nothing;
+  return html`<section class="sec"><h2>Nastawy instalatorskie <small>zmiana po potwierdzeniu</small></h2><div class="ocell list">
+    ${ids.map((id) => {
+      const a = ctx.hass.states[id].attributes;
+      const domain = id.split(".")[0];
+      const name = entityName(ctx.hass, id);
+      const unit = a.unit_of_measurement ? ` ${a.unit_of_measurement}` : "";
+      const cur = st(ctx, id) ?? "";
+      const isNumber = domain === "number" || domain === "input_number";
+      if (!isNumber && domain !== "select" && domain !== "input_select")
+        return html`<div class="prof setrow"><span class="pl">${name}</span><output>${cur}${unit}</output></div>`;
+      const min = num(a.min) ?? 0, max = num(a.max) ?? 100, step = num(a.step) || 1;
+      const fmt = (v: number) => `${v.toLocaleString("pl-PL")}${unit}`;
+      const opts: Array<[string, string]> = isNumber
+        ? Array.from({ length: Math.floor((max - min) / step + 1e-6) + 1 }, (_, i) => Number((min + i * step).toFixed(6))).map((v) => [String(v), fmt(v)])
+        : (Array.isArray(a.options) ? (a.options as string[]) : []).map((o) => [o, o]);
+      const now = isNumber ? num(cur) : null;
+      const value = now === null ? cur : String(now);
+      // Wartość spoza listy (inny krok na sterowniku) albo brak odczytu: pokaż ją jako osobną pozycję.
+      if (!opts.some(([v]) => v === value)) opts.unshift([value, now === null ? "—" : fmt(now)]);
+      const change = (ev: Event) => {
+        const el = ev.target as HTMLSelectElement;
+        const to = el.value;
+        const text = el.options[el.selectedIndex].text.trim();
+        el.value = value; // do czasu potwierdzenia sterownika lista pokazuje stan bieżący
+        const from = opts.find(([v]) => v === value)?.[1] ?? value;
+        if (!window.confirm(`Ustawienie instalatorskie „${name}”: zmienić z ${from} na ${text}?`)) return;
+        if (isNumber) ctx.actions.call(domain, "set_value", { entity_id: id, value: Number(to) });
+        else ctx.actions.call(domain, "select_option", { entity_id: id, option: to });
+        ctx.actions.toast(`Zapisuję: ${name} → ${text}`);
+      };
+      return html`<div class="prof setrow"><span class="pl">${name}</span>
+        <span class="tsel"><select aria-label=${name} .value=${live(value)} @change=${change}>
+          ${opts.map(([v, t]) => html`<option value=${v} ?selected=${v === value}>${t}</option>`)}
+        </select></span></div>`;
+    })}
+  </div></section>`;
+}
+
+/**
  * Histereza głowic (Sonoff TRV-ZBT: number …_temperature_accuracy, wartości ujemne −1,0…−0,2).
  * Pokazywana dodatnio: o ile temperatura ma spaść poniżej celu, żeby głowica znów otworzyła zawór.
  */
@@ -300,7 +346,7 @@ export function boilerView(ctx: Ctx, page?: string, gasLink?: PageLink): Templat
     return s === nothing ? html`<div class="empty">Sterownik nie podał jeszcze harmonogramów (ebusd przez MQTT). Zajrzyj za chwilę.</div>` : html`${s}`;
   }
   if (page === "serwis") {
-    const parts = [service(ctx), settings(ctx), trvHysteresis(ctx)];
+    const parts = [service(ctx), settings(ctx), installer(ctx), trvHysteresis(ctx)];
     return parts.every((p) => p === nothing) ? EMPTY : html`${parts}`;
   }
   const thermos = [thermostat(ctx, o.climate_heating, "Ogrzewanie"), thermostat(ctx, o.climate_dhw, "Ciepła woda", o.dhw_temperature)];

@@ -7,6 +7,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Ciepło → Kocioł → Serwis: „Nastawy instalatorskie”** — osobna lista ustawień (opcja „Nastawy
+  instalatorskie”); każda zmiana wymaga potwierdzenia. Encje `sensor` są pokazywane tylko do odczytu.
+
 ## [0.29.0] - 2026-12-04
 
 ### Dodano
