@@ -7,6 +7,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmieniono
+- **Nastawy instalatorskie: potwierdzenie w karcie** (pod zmienianym wierszem, w stylu panelu) zamiast
+  okienka przeglądarki.
+
 ### Naprawiono
 - **Technika → Proxmox: czas działania** węzła, maszyn i kontenerów znowu się wyświetla (czujniki z klasą
   urządzenia `uptime`).

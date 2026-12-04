@@ -53,6 +53,8 @@ export interface Actions {
   schedEdit(slots: import("../data/ebusd").Slot[]): void;
   schedSave(days: number[]): void;
   schedClose(): void;
+  /** Pokaż potwierdzenie w karcie (null = zamknij). */
+  ask(a: Ask | null): void;
   stepProfile(room: Room, p: Profile, delta: number): void;
   stepClimate(room: Room, delta: number): void;
   /** − / + „teraz”: temperatura chwilowa na 2 h (gdy pokój ma pomocniki), inaczej jak dotąd profil albo termostat. */
@@ -69,6 +71,13 @@ export interface Actions {
   saveNumbers(values: Array<[string, number]>, done: string): void;
 }
 
+export interface Ask {
+  key: string;
+  from: string;
+  to: string;
+  run: () => void;
+}
+
 export interface Ctx {
   hass: Hass;
   opts: Options;
@@ -83,6 +92,8 @@ export interface Ctx {
   /** Programy czasowe sterownika (ebusd) — gdy skonfigurowany temat strefy. */
   timers?: { week(c: import("../data/ebusd").Circuit): import("../data/ebusd").Slot[][] | null; value(name: string): string | undefined; dhwTarget(): string | undefined; connected: boolean };
   sched?: import("./boiler").SchedEdit | null;
+  /** Potwierdzenie czekające w karcie (pod wierszem o tym samym kluczu). */
+  ask?: Ask | null;
   /** Statystyki średnia/min/max (zakładka Zdrowie). */
   rows?: import("../data/health").RowsStore;
   /** Osoby zakładki Zdrowie (podwpisy integracji). */

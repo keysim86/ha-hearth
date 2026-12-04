@@ -14,7 +14,7 @@ import { skyPhase, skyWeather } from "./sky";
 import { styles } from "./styles";
 import { gearIcon, menuIcon } from "./svg";
 import type { Hass, HealthProfile, Look, Me, Options, PanelInfo, Role, Route, Style, Tab } from "./types";
-import type { Actions, CouponKind, CouponView, Ctx } from "./views/common";
+import type { Actions, CouponKind, CouponView, Ask, Ctx } from "./views/common";
 import { devices } from "./views/common";
 import { detail } from "./views/detail";
 import { dial } from "./views/dials";
@@ -187,6 +187,7 @@ export class HearthPanel extends LitElement {
   /** Automat i konto, których lista kuponów albo karta jest otwarta w oknie. */
   @state() private coupons: { kind: CouponKind; konto: string; view: CouponView } | null = null;
   @state() private sched: SchedEdit | null = null;
+  @state() private asking: Ask | null = null;
   private ebusd = new EbusdTimers();
   private attn = new AttentionSync();
 
@@ -369,6 +370,8 @@ export class HearthPanel extends LitElement {
   }
 
   protected willUpdate(changed: PropertyValues<this>) {
+    // Niepotwierdzona zmiana nie przechodzi na inną stronę.
+    if (changed.has("route")) this.asking = null;
     if (changed.has("hass") && this.hass) {
       // Zmiana zapisana w HA = koniec wartości „w locie”.
       for (const [key, value] of this.pending) {
@@ -684,6 +687,9 @@ export class HearthPanel extends LitElement {
     schedEdit: (slots: Slot[]) => {
       if (this.sched) this.sched = { ...this.sched, slots, error: undefined };
     },
+    ask: (a: Ask | null) => {
+      this.asking = a;
+    },
     schedClose: () => {
       this.sched = null;
     },
@@ -969,6 +975,7 @@ export class HearthPanel extends LitElement {
       ui: { ...this.ui, dark: this.dark ? "1" : "0" },
       attn: this.attn.hidden ?? undefined,
       sched: this.sched,
+      ask: this.asking,
       rows: this.rows,
       health: this.healthList,
       role: this.accountRole,
