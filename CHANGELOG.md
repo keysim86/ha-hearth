@@ -7,6 +7,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Ciepło → Kocioł: przycisk „Cyrkulacja teraz”** na karcie ciepłej wody, ze stanem pompy (opcja
+  „Przycisk Cyrkulacja teraz”: skrypt, `button` albo `input_button`).
+
 ## [0.28.0] - 2026-12-04
 
 ### Dodano

@@ -203,6 +203,22 @@ function thermostat(ctx: Ctx, id: string | null | undefined, title: string, curr
       ? html`<div class="chips">${presets.map((m) => html`<button type="button" class="mchip ${a.preset_mode === m ? "on" : ""}"
           @click=${() => ctx.actions.call("climate", "set_preset_mode", { entity_id: id, preset_mode: m })}>${presetLabel(m)}</button>`)}</div>`
       : nothing}
+    ${dhw ? circulation(ctx) : nothing}
+  </div>`;
+}
+
+/** Przycisk „Cyrkulacja teraz” przy ciepłej wodzie (skrypt albo przycisk HA), ze stanem pompy. */
+function circulation(ctx: Ctx): TemplateResult | typeof nothing {
+  const id = ctx.opts.boiler_circ_button;
+  if (!id || !ctx.hass.states[id]) return nothing;
+  const [domain] = id.split(".");
+  const run = () => {
+    ctx.actions.call(domain, domain === "script" ? "turn_on" : "press", { entity_id: id });
+    ctx.actions.toast("Włączam cyrkulację — pompa rusza w kilkanaście sekund.");
+  };
+  return html`<div class="chips">
+    <button class="btn" type="button" @click=${run}>Cyrkulacja teraz</button>
+    ${indicator(ctx, ctx.opts.boiler_circ_pump, "Cyrkulacja", "pracuje", "stoi")}
   </div>`;
 }
 

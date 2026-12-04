@@ -80,6 +80,7 @@ _FIELDS: dict[str, Any] = {
     c.CONF_BOILER_IGNITION: _BINARY,
     c.CONF_BOILER_PUMP: _BINARY,
     c.CONF_BOILER_CIRC_PUMP: _entity(["binary_sensor", "sensor", "switch"]),
+    c.CONF_BOILER_CIRC_BUTTON: _entity(["script", "button", "input_button"]),
     **{k: _SENSOR for k in (c.CONF_BOILER_MODULATION, c.CONF_BOILER_FAN, c.CONF_BOILER_FLOW, c.CONF_BOILER_FLOW_TARGET,
                             c.CONF_BOILER_RETURN, c.CONF_BOILER_PRESSURE, c.CONF_BOILER_CURVE, c.CONF_BOILER_OUTDOOR,
                             c.CONF_BOILER_OUTDOOR_AVG, c.CONF_DHW_TEMP, c.CONF_DHW_TARGET)},

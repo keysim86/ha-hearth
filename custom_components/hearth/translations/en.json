@@ -128,6 +128,7 @@
               "boiler_ignition": "Ignition",
               "boiler_pump": "Pump",
               "boiler_circ_pump": "DHW circulation pump",
+              "boiler_circ_button": "Button: run DHW circulation now",
               "boiler_modulation": "Burner power (%)",
               "boiler_fan_speed": "Fan speed",
               "boiler_flow_temperature": "Flow temperature",
