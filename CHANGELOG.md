@@ -7,7 +7,11 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-04
+
 ### Dodano
+- **Ciepło → Kocioł → Serwis: listy wyboru w „Nastawach”** — obok liczb z −/+ można wskazać encje `select` /
+  `input_select`, np. wpływ temperatury pokojowej w regulatorze kotła.
 - **Ciepło → Kocioł → Serwis: histereza głowic termostatycznych** — każda głowica osobno i przycisk dla wszystkich
   naraz (encje `number.*_temperature_accuracy`, np. Sonoff TRV-ZBT).
 

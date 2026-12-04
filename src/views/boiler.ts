@@ -211,10 +211,19 @@ function settings(ctx: Ctx): TemplateResult | typeof nothing {
   return html`<section class="sec"><h2>Nastawy</h2><div class="ocell list">
     ${ids.map((id) => {
       const a = ctx.hass.states[id].attributes;
+      const domain = id.split(".")[0];
+      if (domain === "select" || domain === "input_select") {
+        const cur = st(ctx, id);
+        return html`<div class="prof setrow"><span class="pl">${entityName(ctx.hass, id)}</span>
+          <span class="tsel"><select aria-label=${entityName(ctx.hass, id)}
+            @change=${(ev: Event) => ctx.actions.call(domain, "select_option", { entity_id: id, option: (ev.target as HTMLSelectElement).value })}>
+            ${(Array.isArray(a.options) ? (a.options as string[]) : []).map((o) => html`<option value=${o} ?selected=${o === cur}>${o}</option>`)}
+          </select></span></div>`;
+      }
       const v = ctx.pending.get(id) ?? num(st(ctx, id));
       const step = num(a.step) ?? 1;
       const digits = String(step).includes(".") ? String(step).split(".")[1].length : 0;
-      return html`<div class="prof setrow"><span class="pl">${entityName(ctx.hass, id)}<small>${a.min ?? "—"}–${a.max ?? "—"} ${a.unit_of_measurement ?? ""}</small></span>
+      return html`<div class="prof setrow"><span class="pl">${entityName(ctx.hass, id)}<small>${(num(a.min) ?? 0) < 0 ? `od ${a.min} do ${a.max ?? "—"}` : `${a.min ?? "—"}–${a.max ?? "—"}`} ${a.unit_of_measurement ?? ""}</small></span>
         <span class="step"><button type="button" aria-label="${entityName(ctx.hass, id)}: mniej" @click=${() => ctx.actions.stepNumber(id, -step)}>−</button>
           <output>${v === null ? "—" : v.toLocaleString("pl-PL", { minimumFractionDigits: digits, maximumFractionDigits: digits })}${a.unit_of_measurement ? ` ${a.unit_of_measurement}` : ""}</output>
           <button type="button" aria-label="${entityName(ctx.hass, id)}: więcej" @click=${() => ctx.actions.stepNumber(id, step)}>+</button></span></div>`;

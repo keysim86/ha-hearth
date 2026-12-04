@@ -139,7 +139,7 @@
               "dhw_temperature": "Ciepła woda — temperatura",
               "dhw_target": "Ciepła woda — cel",
               "gas": "Zużycie gazu",
-              "boiler_settings": "Ustawienia (suwaki)",
+              "boiler_settings": "Ustawienia (nastawy)",
               "ebusd_zone_topic": "ebusd — temat strefy (Veto)",
               "boiler_sf_mode": "Tryb specjalny (SF)",
               "veto_end_date": "Veto — data końca",
@@ -150,7 +150,7 @@
               "boiler_flame": "binary_sensor on/off (np. ebusd bai/Flame).",
               "boiler_dhw_demand": "binary_sensor (np. ebusd bai/HwcDemand).",
               "gas": "Puste = gaz z panelu Energia. Wykresy dzienne i miesięczne ze statystyk.",
-              "boiler_settings": "Encje number / input_number z −/+ w zakładce Kocioł.",
+              "boiler_settings": "Encje number / input_number (z −/+) oraz select / input_select (lista) w zakładce Kocioł → Serwis.",
               "ebusd_zone_topic": "Np. ebusd/ctlv2/Z1. W trybie Auto −/+ ogrzewania włącza Quick Veto (MQTT …SFMode, …QuickVetoTemp), zmiana trybu je kończy. Puste = zwykła zmiana nastawy.",
               "boiler_sf_mode": "Czujnik trybu specjalnego (np. auto / veto) — status „Veto do …”."
             }

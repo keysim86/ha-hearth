@@ -83,7 +83,7 @@ _FIELDS: dict[str, Any] = {
                             c.CONF_BOILER_RETURN, c.CONF_BOILER_PRESSURE, c.CONF_BOILER_CURVE, c.CONF_BOILER_OUTDOOR,
                             c.CONF_BOILER_OUTDOOR_AVG, c.CONF_DHW_TEMP, c.CONF_DHW_TARGET)},
     c.CONF_GAS: _entity("sensor", many=True),
-    c.CONF_BOILER_SETTINGS: _entity(["number", "input_number"], many=True),
+    c.CONF_BOILER_SETTINGS: _entity(["number", "input_number", "select", "input_select"], many=True),
     c.CONF_EBUSD_ZONE: selector.TextSelector(),
     c.CONF_SF_MODE: _SENSOR,
     c.CONF_VETO_END_DATE: _SENSOR,

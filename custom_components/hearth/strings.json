@@ -139,7 +139,7 @@
               "dhw_temperature": "Hot water — temperature",
               "dhw_target": "Hot water — target",
               "gas": "Gas consumption",
-              "boiler_settings": "Settings (sliders)",
+              "boiler_settings": "Settings",
               "ebusd_zone_topic": "ebusd — zone topic (Veto)",
               "boiler_sf_mode": "Special function mode (SF)",
               "veto_end_date": "Veto — end date",
@@ -150,7 +150,7 @@
               "boiler_flame": "On/off binary_sensor (e.g. ebusd bai/Flame).",
               "boiler_dhw_demand": "binary_sensor (e.g. ebusd bai/HwcDemand).",
               "gas": "Empty = gas from the Energy dashboard. Daily and monthly charts from statistics.",
-              "boiler_settings": "number / input_number entities with −/+ in the Boiler tab.",
+              "boiler_settings": "number / input_number entities (with −/+) and select / input_select (dropdown) on Boiler → Service.",
               "ebusd_zone_topic": "E.g. ebusd/ctlv2/Z1. In Auto mode heating −/+ starts Quick Veto (MQTT …SFMode, …QuickVetoTemp); changing the mode ends it. Empty = plain setpoint change.",
               "boiler_sf_mode": "Special function sensor (e.g. auto / veto) — “Veto until …” status."
             }
