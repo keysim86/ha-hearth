@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.30.2] - 2026-12-04
+
 ### Zmieniono
 - **Wszystkie potwierdzenia są w karcie** zamiast w okienku przeglądarki: restart i wyłączanie maszyn,
   aktualizacje i PoE, ukrywanie przesyłki, tryby lodówki, konserwacja zmywarki, frytkownica, koszenie strefy
