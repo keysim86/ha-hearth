@@ -2,7 +2,7 @@
 
 import { html, nothing } from "lit";
 import { f1, num, round, tempColor } from "../format";
-import { type Room } from "../model";
+import { tempSeries, type Room } from "../model";
 import { flame, icon, scale, spark } from "../svg";
 import { dayline, devices, profileLabel, roomTemp, st, targetNow, type Ctx } from "./common";
 
@@ -25,7 +25,7 @@ export function row(ctx: Ctx, r: Room) {
     <span class="lname"><b>${r.name}</b>${status}</span>
     <span class="ltemp"><span class="v" style="color:${tempColor(t)}">${f1(t)}°</span><span class="z">cel ${f1(z)}° · ${p === "okno" ? "okno" : profileLabel(ctx, r, p)}</span></span>
     ${scale(t, z)}
-    <span class="lspark">${spark(ctx.hist.series(ctx.hass, r.temp), z)}${dayline(ctx, r, false)}</span>
+    <span class="lspark">${spark(ctx.hist.series(ctx.hass, tempSeries(r)), z)}${dayline(ctx, r, false)}</span>
     <span class="lmeta">
       ${hum === null ? nothing : html`<span>wilg ${round(hum)}%</span>`}
       ${r.valve ? html`<span>zawór ${round(num(st(ctx, r.valve)) ?? 0)}%</span>` : nothing}

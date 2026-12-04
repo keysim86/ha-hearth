@@ -2,7 +2,7 @@
 
 import { html, nothing } from "lit";
 import { f1, num, round, tempColor } from "../format";
-import { windowOpen, type Room } from "../model";
+import { tempSeries, windowOpen, type Room } from "../model";
 import { gauge, icon, spark } from "../svg";
 import { chip, dayline, delta, deviceRow, devices, etaToTarget, profileLabel, roomTemp, st, targetNow, type Ctx } from "./common";
 
@@ -23,7 +23,7 @@ export function tile(ctx: Ctx, r: Room) {
         ${delta(t, z)}
       </div>
     </div>
-    ${spark(ctx.hist.series(ctx.hass, r.temp), z)}
+    ${spark(ctx.hist.series(ctx.hass, tempSeries(r)), z)}
     ${dayline(ctx, r)}
     ${devs.length ? html`<div class="rdev">${devs.map(deviceRow)}</div>` : nothing}
     <div class="rfoot">

@@ -9,7 +9,7 @@ import { AttentionSync } from "./data/attention";
 import { DAYS, EbusdTimers, circuits, validate, writes, type Circuit, type Slot } from "./data/ebusd";
 import type { SchedEdit } from "./views/boiler";
 import { HistoryStore } from "./history";
-import { climateTarget, discoverRooms, hasProfiles, overrideUntil, profileNow, profileValue, PROFILE_HELPER, type Profile, type Room } from "./model";
+import { climateTarget, discoverRooms, hasProfiles, overrideUntil, profileNow, profileValue, PROFILE_HELPER, tempSeries, type Profile, type Room } from "./model";
 import { skyPhase, skyWeather } from "./sky";
 import { styles } from "./styles";
 import { gearIcon, menuIcon } from "./svg";
@@ -420,7 +420,7 @@ export class HearthPanel extends LitElement {
     const tab = this.tab;
     const byTab: Record<Tab, Array<string | null | undefined>> = {
       climate: [
-        ...this.rooms().flatMap((r) => [r.temp, ...r.fans, ...r.dehumidifiers.flatMap((d) => [d.entity, d.power, d.energy])]),
+        ...this.rooms().flatMap((r) => [tempSeries(r), ...r.fans, ...r.dehumidifiers.flatMap((d) => [d.entity, d.power, d.energy])]),
         o.outdoor_temperature, o.outdoor_pressure, o.outdoor_illuminance, o.outdoor_pm25,
       ],
       // Teraz: historia sprzętów z cyklem (koniec prania / zmywania w „Wymaga uwagi”) i — w Neon — czujników wilgotności

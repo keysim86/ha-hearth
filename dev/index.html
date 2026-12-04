@@ -120,7 +120,12 @@
       }
       if (msg.type !== "history/history_during_period") throw new Error("atrapa: " + msg.type);
       const out = {};
-      for (const id of msg.entity_ids) if (snap.history[id]) out[id] = snap.history[id].map(([t, s]) => ({ s, lu: t + shift / 1000 }));
+      for (const id of msg.entity_ids) {
+        // Z atrybutami (głowica bez osobnego czujnika): migawka ich nie ma, więc falujemy wokół bieżącego pomiaru.
+        const cur = msg.no_attributes === false ? states[id]?.attributes.current_temperature : undefined;
+        if (cur != null) out[id] = [...Array(48).keys()].map((i) => ({ s: states[id].state, lu: Date.now() / 1000 - (48 - i) * 1800, a: { current_temperature: Math.round((cur + Math.sin(i / 5) * 0.6 * (1 - i / 48)) * 10) / 10 } }));
+        else if (snap.history[id]) out[id] = snap.history[id].map(([t, s]) => ({ s, lu: t + shift / 1000 }));
+      }
       return out;
     },
     // Katalog Bring! (dev/bring-catalog.json poza repo) — w HA podaje go Hearth (/api/hearth/bring_catalog/<język>).

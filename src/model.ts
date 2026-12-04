@@ -265,5 +265,7 @@ export function profileValue(hass: Hass, r: Room, p: Profile, pending: Map<strin
 }
 
 export const climateTarget = (hass: Hass, r: Room): number | null => num(hass.states[r.climate]?.attributes.temperature);
+/** Seria do wykresu temperatury pokoju: czujnik pokoju, a bez niego pomiar głowicy (atrybut termostatu). */
+export const tempSeries = (r: Room): string => r.temp ?? `${r.climate}#current_temperature`;
 export const roomTemp = (hass: Hass, r: Room): number | null =>
   num(r.temp ? st(hass, r.temp) : hass.states[r.climate]?.attributes.current_temperature);
