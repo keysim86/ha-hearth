@@ -111,6 +111,7 @@ export interface Options {
   boiler_dhw_demand?: string | null;
   boiler_ignition?: string | null;
   boiler_pump?: string | null;
+  boiler_circ_pump?: string | null;
   boiler_modulation?: string | null;
   boiler_fan_speed?: string | null;
   boiler_flow_temperature?: string | null;

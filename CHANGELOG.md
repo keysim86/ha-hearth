@@ -7,6 +7,16 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-04
+
+### Dodano
+- **Ciepło → Kocioł → Serwis: pompa cyrkulacyjna ciepłej wody** — nowy wskaźnik „Cyrkulacja” (opcja
+  „Pompa cyrkulacyjna CWU”, np. ebusd `bai/StatusCirPump`).
+
+### Zmieniono
+- **Wskaźnik „Ciepła woda” pokazuje „grzeje się”** zamiast „potrzebna”. Przy kotle z zasobnikiem w opcji
+  „Grzanie ciepłej wody” trzeba wskazać czujnik ładowania zasobnika (`bai/HwcDemand` pozostaje wtedy wyłączony).
+
 ### Naprawiono
 - **Program tygodnia → Ciepła woda: jedna temperatura zamiast pola przy każdym przedziale.** Sterownik (VRC720) ma
   jedną temperaturę dla całego programu, więc przy różnych wartościach wygrywał ostatnio zapisany przedział.

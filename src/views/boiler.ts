@@ -131,7 +131,8 @@ function service(ctx: Ctx): TemplateResult | typeof nothing {
           ${indicator(ctx, o.boiler_flame, "Płomień", "pali się", "zgaszony")}
           ${indicator(ctx, o.boiler_ignition, "Zapłon", "trwa", "—")}
           ${indicator(ctx, o.boiler_pump, "Pompa", "pracuje", "stoi")}
-          ${indicator(ctx, o.boiler_dhw_demand, "Ciepła woda", "potrzebna", "nie")}
+          ${indicator(ctx, o.boiler_dhw_demand, "Ciepła woda", "grzeje się", "nie")}
+          ${indicator(ctx, o.boiler_circ_pump, "Cyrkulacja", "pracuje", "stoi")}
         </div>
       </div>
       <div class="ocell">
