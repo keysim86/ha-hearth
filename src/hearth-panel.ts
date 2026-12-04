@@ -672,7 +672,14 @@ export class HearthPanel extends LitElement {
       if (zone && entity === this.options.climate_heating && mode !== "off") this.actions.endVeto();
     },
     schedOpen: (c: Circuit, day: number, slots: Slot[]) => {
-      this.sched = { circuit: c, day, slots: slots.length ? slots.map((s) => ({ ...s })) : [{ from: "06:00", to: "22:00", temp: c === "hwc" ? 45 : c === "zone" ? 21 : null }] };
+      const list = slots.length ? slots.map((s) => ({ ...s })) : [{ from: "06:00", to: "22:00", temp: c === "hwc" ? 45 : c === "zone" ? 21 : null }];
+      if (c === "hwc") {
+        // Jedna temperatura dla całego programu: bieżąca ze sterownika (zachowane wartości przedziałów bywają stare).
+        const cfg = circuits(this.options.ebusd_zone_topic ?? "");
+        const temp = parseFloat((cfg && this.ebusd.values.get(`${cfg.base}HwcTempDesired`)) || "") || list[0].temp;
+        for (const s of list) s.temp = temp;
+      }
+      this.sched = { circuit: c, day, slots: list };
     },
     schedEdit: (slots: Slot[]) => {
       if (this.sched) this.sched = { ...this.sched, slots, error: undefined };
@@ -700,6 +707,7 @@ export class HearthPanel extends LitElement {
         for (const d of days)
           for (let i = 0; i < slots.length; i++)
             await this.hass!.callService("mqtt", "publish", { topic: `${cfg.base}${prefix}Timer_${DAYS[d]}${i}/get`, payload: "" });
+        if (e.circuit === "hwc") await this.hass!.callService("mqtt", "publish", { topic: `${cfg.base}HwcTempDesired/get`, payload: "" });
         this.sched = null;
         this.toast(`Zapisano harmonogram (${days.length === 1 ? "1 dzień" : `${days.length} dni`}) — sterownik potwierdzi za kilka sekund.`);
       } catch (err) {
@@ -974,6 +982,7 @@ export class HearthPanel extends LitElement {
       ctx.timers = {
         week: (c) => this.ebusd.week(cfg.base, cfg.prefix[c]),
         value: (name) => this.ebusd.values.get(`${cfg.base}${cfg.prefix.zone}${name}`),
+        dhwTarget: () => this.ebusd.values.get(`${cfg.base}HwcTempDesired`),
         connected: this.ebusd.connected,
       };
     }

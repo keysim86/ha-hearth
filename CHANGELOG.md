@@ -7,6 +7,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Naprawiono
+- **Program tygodnia → Ciepła woda: jedna temperatura zamiast pola przy każdym przedziale.** Sterownik (VRC720) ma
+  jedną temperaturę dla całego programu, więc przy różnych wartościach wygrywał ostatnio zapisany przedział.
+
 ## [0.27.1] - 2026-12-04
 
 ### Naprawiono

@@ -314,7 +314,9 @@ export function schedules(ctx: Ctx): TemplateResult | typeof nothing {
   const edit = ctx.sched?.circuit === circuit ? ctx.sched : null;
   const setback = circuit === "zone" ? t.value("NightTemp") : null;
   const pct = (m: number) => `${((m / 1440) * 100).toFixed(2)}%`;
-  const label = (s: Slot) => `${s.from}–${s.to}${s.temp !== null && withTemp ? ` ${f1(s.temp)}°` : ""}`;
+  // Ciepła woda ma w sterowniku jedną temperaturę dla całego programu — nie pokazujemy jej przy przedziałach.
+  const label = (s: Slot) => `${s.from}–${s.to}${s.temp !== null && withTemp && circuit !== "hwc" ? ` ${f1(s.temp)}°` : ""}`;
+  const dhw = num(t.dhwTarget());
   return html`<section class="sec"><h2>Harmonogramy <small>sterownik przez ebusd</small></h2>
     <div class="seg2" role="tablist" aria-label="Obwód">${available.map(
       ([c, name]) => html`<button type="button" role="tab" aria-selected=${c === circuit ? "true" : "false"} class=${c === circuit ? "on" : ""}
@@ -330,7 +332,7 @@ export function schedules(ctx: Ctx): TemplateResult | typeof nothing {
       <div class="wday wscale" aria-hidden="true"><span></span><span class="wticks">${[0, 6, 12, 18, 24].map((h) => html`<em style="left:${pct(h * 60)}">${h}</em>`)}</span><span></span></div>
       <span class="hsub">${circuit === "zone"
         ? `W przedziałach temperatura z przedziału, poza nimi obniżona${setback ? ` (${setback.replace(".", ",")} °C)` : ""}.`
-        : circuit === "hwc" ? "W przedziałach zasobnik jest grzany do temperatury z przedziału." : "W przedziałach pracuje pompa cyrkulacji."} Kliknij dzień, żeby zmienić.</span>
+        : circuit === "hwc" ? `W przedziałach zasobnik jest grzany do ${dhw === null ? "zadanej temperatury" : `${f1(dhw)} °C`} (jedna dla wszystkich dni).` : "W przedziałach pracuje pompa cyrkulacji."} Kliknij dzień, żeby zmienić.</span>
     </div>
     ${edit ? editor(ctx, edit, withTemp) : nothing}
   </section>`;
@@ -349,6 +351,8 @@ function editor(ctx: Ctx, e: SchedEdit, withTemp: boolean): TemplateResult {
     ctx.actions.schedEdit([...e.slots, { from: hm(start), to: hm(Math.min(start + 120, 1440 - 10)), temp: last?.temp ?? (e.circuit === "hwc" ? 45 : 21) }]);
   };
   const tmin = e.circuit === "hwc" ? 35 : 5, tmax = e.circuit === "hwc" ? 70 : 30;
+  const single = e.circuit === "hwc";
+  const updAll = (v: string) => ctx.actions.schedEdit(e.slots.map((s) => ({ ...s, temp: parseFloat(v.replace(",", ".")) })));
   return html`<div class="ocell sched">
     <div class="dhead"><h3>${DAY_PL[e.day]} — ${CIRCUITS.find(([c]) => c === e.circuit)![1].toLowerCase()}</h3>
       <button class="btn" type="button" @click=${() => ctx.actions.schedClose()}>Anuluj</button></div>
@@ -356,7 +360,7 @@ function editor(ctx: Ctx, e: SchedEdit, withTemp: boolean): TemplateResult {
       <span class="snum">${i + 1}.</span>
       <label>od ${timeSel(s.from, `Przedział ${i + 1} od`, (v) => upd(i, "from", v))}</label>
       <label>do ${timeSel(s.to, `Przedział ${i + 1} do`, (v) => upd(i, "to", v))}</label>
-      ${withTemp
+      ${withTemp && !single
         ? html`<label><input type="number" min=${tmin} max=${tmax} step="0.5" .value=${String(s.temp ?? "")} @change=${(ev: Event) => upd(i, "temp", (ev.target as HTMLInputElement).value)} /> °C</label>`
         : nothing}
       <button class="btn" type="button" ?disabled=${e.slots.length <= 1} @click=${() => ctx.actions.schedEdit(e.slots.filter((_, j) => j !== i))} aria-label="Usuń przedział ${i + 1}">Usuń</button>
@@ -364,6 +368,11 @@ function editor(ctx: Ctx, e: SchedEdit, withTemp: boolean): TemplateResult {
     <div class="acts">
       <button class="btn" type="button" ?disabled=${e.slots.length >= 3} @click=${add}>+ Dodaj przedział</button>
     </div>
+    ${single
+      ? html`<div class="srow"><label>Temperatura ciepłej wody
+          <input type="number" min=${tmin} max=${tmax} step="1" .value=${String(e.slots[0]?.temp ?? "")} @change=${(ev: Event) => updAll((ev.target as HTMLInputElement).value)} /> °C</label></div>
+          <span class="hsub">Sterownik ma jedną temperaturę dla całego programu — zmiana działa we wszystkich dniach i przedziałach.</span>`
+      : nothing}
     ${e.error ? html`<div class="serr" role="alert">${e.error}</div>` : nothing}
     <div class="acts">
       <span class="hsub">Zapisz dla:</span>

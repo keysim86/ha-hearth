@@ -81,7 +81,7 @@ export interface Ctx {
   /** Odłożone / zrobione sprawy „Wymaga uwagi” wspólne dla wszystkich przeglądarek i kont; brak = pamięć urządzenia (ui.attn). */
   attn?: Record<string, number>;
   /** Programy czasowe sterownika (ebusd) — gdy skonfigurowany temat strefy. */
-  timers?: { week(c: import("../data/ebusd").Circuit): import("../data/ebusd").Slot[][] | null; value(name: string): string | undefined; connected: boolean };
+  timers?: { week(c: import("../data/ebusd").Circuit): import("../data/ebusd").Slot[][] | null; value(name: string): string | undefined; dhwTarget(): string | undefined; connected: boolean };
   sched?: import("./boiler").SchedEdit | null;
   /** Statystyki średnia/min/max (zakładka Zdrowie). */
   rows?: import("../data/health").RowsStore;
