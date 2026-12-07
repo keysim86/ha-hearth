@@ -6,10 +6,13 @@ export type Period = "hour" | "day" | "month" | "year";
 export interface StatPoint {
   start: number;
   change: number | null;
+  /** Tylko przy `type = "mean"` (np. dzienna średnia współczynnika konwersji gazu). */
+  mean?: number | null;
 }
 interface Raw {
   start: number | string;
   change?: number | null;
+  mean?: number | null;
 }
 
 const TTL = 10 * 60e3;
@@ -19,10 +22,10 @@ export class StatsStore {
   private loading = new Set<string>();
 
   /** Dane z pamięci od razu (mogą być puste); brakujące albo stare pobiera w tle i woła `fresh`. */
-  get(hass: Hass, ids: string[], period: Period, start: Date, fresh: () => void): Record<string, StatPoint[]> {
+  get(hass: Hass, ids: string[], period: Period, start: Date, fresh: () => void, type: "change" | "mean" = "change"): Record<string, StatPoint[]> {
     const list = [...new Set(ids.filter(Boolean))].sort();
     if (!list.length) return {};
-    const key = `${period}|${start.toISOString().slice(0, 13)}|${list.join(",")}`;
+    const key = `${type === "change" ? "" : `${type}|`}${period}|${start.toISOString().slice(0, 13)}|${list.join(",")}`;
     const hit = this.cache.get(key);
     if ((!hit || Date.now() - hit.at > TTL) && !this.loading.has(key)) {
       this.loading.add(key);
@@ -32,12 +35,12 @@ export class StatsStore {
           start_time: start.toISOString(),
           statistic_ids: list,
           period,
-          types: ["change"],
+          types: [type],
         })
         .then((r) => {
           const data: Record<string, StatPoint[]> = {};
           for (const [id, rows] of Object.entries(r ?? {}))
-            data[id] = rows.map((x) => ({ start: typeof x.start === "number" ? x.start : Date.parse(x.start), change: x.change ?? null }));
+            data[id] = rows.map((x) => ({ start: typeof x.start === "number" ? x.start : Date.parse(x.start), change: x.change ?? null, mean: x.mean ?? null }));
           this.cache.set(key, { at: Date.now(), data });
           fresh();
         })

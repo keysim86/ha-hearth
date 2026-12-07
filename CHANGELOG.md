@@ -7,6 +7,14 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Kocioł → Ostatnie 30 dni**: gaz na dobę w kWh i czas pracy palnika w minutach, warstwowo po obiegach
+  (ogrzewanie / ciepła woda), ze średnią z pełnych dni i podpowiedzią (czas także w godzinach). Gaz w m³ zamienia
+  się na kWh przez nową opcję *Współczynnik konwersji gazu* (dzienna średnia ze statystyk); źródła w kWh idą
+  wprost. Czas pracy z nowej opcji *Czas pracy palnika* — narastające liczniki (min / h / s), po jednym na obieg.
+- **Moc palnika na wykresie 24 h** (Kocioł → Serwis): pole pod liniami temperatur na własnej skali 0–100 %,
+  wartość w podpowiedzi i w legendzie.
+
 ## [0.30.2] - 2026-12-04
 
 ### Zmieniono

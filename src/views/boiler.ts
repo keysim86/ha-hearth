@@ -5,7 +5,8 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { f1, num, round } from "../format";
 import { multiLine } from "../svg";
-import { askBar, entityName, roll, st, timeSel, type Ctx } from "./common";
+import { askBar, entityName, roll, st, timeSel, unitOf, type Ctx } from "./common";
+import { boilerRecent } from "./boilerstats";
 import { gasToday, gasView } from "./gas";
 import { boilerState } from "./house";
 import { DAY_PL, DAY_SHORT, toMin, type Circuit, type Slot } from "../data/ebusd";
@@ -158,7 +159,13 @@ function service(ctx: Ctx): TemplateResult | typeof nothing {
         { name: "na zewnątrz", color: "var(--muted)", points: ctx.hist.series(ctx.hass, o.boiler_outdoor ?? undefined) },
         { name: "ciepła woda", color: "var(--bath)", points: ctx.hist.series(ctx.hass, o.dhw_temperature ?? undefined) },
       ],
-      { unit: "°" },
+      {
+        unit: "°",
+        // Moc palnika jako pole pod liniami, na własnej skali (0–100 % przy modulacji).
+        area: o.boiler_modulation
+          ? { name: "moc palnika", color: "var(--warn)", points: ctx.hist.series(ctx.hass, o.boiler_modulation), unit: unitOf(ctx.hass, o.boiler_modulation) || "%" }
+          : undefined,
+      },
     )}
   </section>`;
 }
@@ -353,7 +360,7 @@ export function boilerView(ctx: Ctx, page?: string, gasLink?: PageLink): Templat
     return parts.every((p) => p === nothing) ? EMPTY : html`${parts}`;
   }
   const thermos = [thermostat(ctx, o.climate_heating, "Ogrzewanie"), thermostat(ctx, o.climate_dhw, "Ciepła woda", o.dhw_temperature)];
-  const parts = [summary(ctx, gasLink), thermos.some((t) => t !== nothing) ? html`<section class="sec"><h2>Sterowanie</h2><div class="cards two">${thermos}</div></section>` : nothing, gasLink ? nothing : gasView(ctx)];
+  const parts = [summary(ctx, gasLink), thermos.some((t) => t !== nothing) ? html`<section class="sec"><h2>Sterowanie</h2><div class="cards two">${thermos}</div></section>` : nothing, boilerRecent(ctx), gasLink ? nothing : gasView(ctx)];
   return parts.every((p) => p === nothing) ? EMPTY : html`${parts}`;
 }
 

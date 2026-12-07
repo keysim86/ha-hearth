@@ -10,14 +10,15 @@ import { entityName, unitOf, type Ctx } from "./common";
 import { MONTH_NAMES } from "./energy";
 
 const MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
-const DAYS = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
+export const DAYS = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
+export const GAS_COLORS = ["var(--ember)", "var(--bath)", "var(--frost)"];
 
 export function gasIds(ctx: Ctx): string[] {
   return ctx.opts.gas?.length ? ctx.opts.gas : sourcesOf(energyPrefs(ctx.hass, ctx.refresh), "gas");
 }
 
 /** Początek okna dziennego: 30 dni albo od początku miesiąca (wspólny klucz pamięci statystyk). */
-const dayFrom = () => new Date(Math.min(daysAgo(29).getTime(), startOfMonth().getTime()));
+export const dayFrom = () => new Date(Math.min(daysAgo(29).getTime(), startOfMonth().getTime()));
 
 /** Gaz od północy, wszystkie źródła razem. */
 export function gasToday(ctx: Ctx): { value: number; unit: string } | null {
@@ -28,18 +29,24 @@ export function gasToday(ctx: Ctx): { value: number; unit: string } | null {
   return { value: ids.reduce((a, id) => a + sumSince(day[id], t0), 0), unit: unitOf(ctx.hass, ids[0]) || "m³" };
 }
 
+/** Nazwy serii bez wspólnego początku („Dzienne zużycie gazu ogrzewanie / … CWU” → „ogrzewanie”, „CWU”). */
+export function seriesLabels(ctx: Ctx, ids: string[]): string[] {
+  const names = ids.map((id) => String(ctx.hass.states[id]?.attributes.friendly_name ?? entityName(ctx.hass, id)));
+  let p = names[0] ?? "";
+  for (const n of names) while (!n.startsWith(p)) p = p.slice(0, -1);
+  p = names.length > 1 ? p.slice(0, p.lastIndexOf(" ") + 1) : "";
+  return names.map((n) => n.slice(p.length) || n);
+}
+
 export function gasView(ctx: Ctx): TemplateResult | typeof nothing {
   const ids = gasIds(ctx);
   if (!ids.length) return nothing;
   const day = ctx.stats.get(ctx.hass, ids, "day", dayFrom(), ctx.refresh);
   const month = ctx.stats.get(ctx.hass, ids, "month", monthsAgo(11), ctx.refresh);
-  const names = ids.map((id) => String(ctx.hass.states[id]?.attributes.friendly_name ?? entityName(ctx.hass, id)));
-  let p = names[0] ?? "";
-  for (const n of names) while (!n.startsWith(p)) p = p.slice(0, -1);
-  p = names.length > 1 ? p.slice(0, p.lastIndexOf(" ") + 1) : "";
-  const label = (i: number) => names[i].slice(p.length) || names[i];
+  const labels = seriesLabels(ctx, ids);
+  const label = (i: number) => labels[i];
   const unit = unitOf(ctx.hass, ids[0]) || "m³";
-  const colors = ["var(--ember)", "var(--bath)", "var(--frost)"];
+  const colors = GAS_COLORS;
   const pick = (rows: typeof day, start: number) => ids.map((id) => Math.max(0, (rows[id] ?? []).find((x) => x.start === start)?.change ?? 0));
   const dayBars: Bar[] = [...Array(30).keys()].reverse().map((k) => {
     const d = daysAgo(k);

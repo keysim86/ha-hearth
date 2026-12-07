@@ -262,12 +262,24 @@ export interface Series {
   dashed?: boolean;
 }
 
+/** Wartość schodkowa pod liniami (np. moc palnika): pole na własnej skali 0…max, z wartością w podpowiedzi i legendzie. */
+export interface AreaSeries {
+  name: string;
+  color: string;
+  points: Point[];
+  unit?: string;
+  /** Góra skali; bez niej 100 dla „%”, inaczej maksimum z 24 h. */
+  max?: number;
+}
+
 /** Kilka linii z ostatnich 24 h na wspólnej skali (np. zasilanie, powrót, zewnątrz). Po najechaniu / dotknięciu
  *  przedziału (pół godziny) podpowiedź z godziną i wartościami; w legendzie wartości bieżące. */
-export function multiLine(series: Series[], o: { unit?: string; height?: number } = {}): TemplateResult | typeof nothing {
+export function multiLine(series: Series[], o: { unit?: string; height?: number; area?: AreaSeries } = {}): TemplateResult | typeof nothing {
   const t1 = Date.now(), t0 = t1 - DAY;
   const lines = series.map((s) => ({ ...s, pts: numeric(s.points, t0, t1) })).filter((s) => s.pts.length > 2);
   if (!lines.length) return nothing;
+  const apts = o.area ? numeric(o.area.points, t0, t1) : [];
+  const area = o.area && apts.length > 1 ? { ...o.area, pts: apts, top: o.area.max ?? (o.area.unit === "%" ? 100 : Math.max(1, ...apts.map((p) => p[1]))) } : null;
   const vals = lines.flatMap((s) => s.pts.map((p) => p[1]));
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < 2) { lo -= 1; hi += 1; }
@@ -284,10 +296,26 @@ export function multiLine(series: Series[], o: { unit?: string; height?: number 
   const u = o.unit ?? "";
   const hm = new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit" });
   const SLOTS = 48;
+  let areaPath = "", areaEdge = "";
+  if (area) {
+    const YA = (v: number) => (H - (Math.max(0, Math.min(v, area.top)) / area.top) * (H - pad)).toFixed(1);
+    let prev: number | null = null;
+    areaPath = `M${X(area.pts[0][0]).toFixed(1)} ${H}`;
+    for (const [t, v] of area.pts) {
+      if (prev !== null) areaPath += `L${X(t).toFixed(1)} ${YA(prev)}`;
+      areaPath += `L${X(t).toFixed(1)} ${YA(v)}`;
+      prev = v;
+    }
+    areaEdge = `M${areaPath.slice(areaPath.indexOf("L") + 1)}L${W} ${YA(prev ?? 0)}`;
+    areaPath += `L${W} ${YA(prev ?? 0)}L${W} ${H}Z`;
+  }
+  const fa = (v: number) => `${Math.round(v).toLocaleString("pl-PL")}${area?.unit === "%" ? "%" : area?.unit ? ` ${area.unit}` : ""}`;
   return html`<div class="mline">
     <div class="mplot">
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Wykres z ostatnich 24 godzin">
         ${[0.25, 0.5, 0.75].map((fr) => svg`<line x1=${W * fr} x2=${W * fr} y1="0" y2=${H} stroke="var(--line)" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"></line>`)}
+        ${area ? svg`<path d=${areaPath} fill=${area.color} fill-opacity="0.22" stroke="none"></path>
+          <path d=${areaEdge} fill="none" stroke=${area.color} stroke-opacity="0.7" stroke-width="1" vector-effect="non-scaling-stroke"></path>` : nothing}
         ${lines.map((s) => svg`<path d=${path(s.pts)} fill="none" stroke=${s.color} stroke-width="2" stroke-dasharray=${s.dashed ? "5 4" : "none"} vector-effect="non-scaling-stroke"></path>`)}
       </svg>
       ${[...Array(SLOTS).keys()].map((i) => {
@@ -296,12 +324,15 @@ export function multiLine(series: Series[], o: { unit?: string; height?: number 
         return html`<div class="mslot ${edge}" tabindex="0" style="left:${(i / SLOTS) * 100}%;width:${100 / SLOTS}%">
           <i class="mcross"></i>
           <div class="btip" role="tooltip"><b>${hm.format(t)}</b>
-            ${lines.map((s) => html`<span class="bser"><i style="background:${s.color}"></i>${s.name} <b>${f(at(s.pts, t))}${u}</b></span>`)}</div>
+            ${lines.map((s) => html`<span class="bser"><i style="background:${s.color}"></i>${s.name} <b>${f(at(s.pts, t))}${u}</b></span>`)}
+            ${area ? html`<span class="bser"><i style="background:${area.color}"></i>${area.name} <b>${fa(at(area.pts, t))}</b></span>` : nothing}</div>
         </div>`;
       })}
       <div class="mlabels"><span>${f(hi)}${u}</span><span>${f(lo)}${u}</span></div>
     </div>
-    <div class="mlegend">${lines.map((s) => html`<span><i style="background:${s.color}"></i>${s.name} <b>${f(s.pts[s.pts.length - 1][1])}${u}</b></span>`)}<span class="tt">−24 h … teraz</span></div>
+    <div class="mlegend">${lines.map((s) => html`<span><i style="background:${s.color}"></i>${s.name} <b>${f(s.pts[s.pts.length - 1][1])}${u}</b></span>`)}${area
+      ? html`<span><i style="background:${area.color};opacity:.55"></i>${area.name} <b>${fa(area.pts[area.pts.length - 1][1])}</b></span>`
+      : nothing}<span class="tt">−24 h … teraz</span></div>
   </div>`;
 }
 

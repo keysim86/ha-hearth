@@ -126,6 +126,10 @@ export interface Options {
   dhw_temperature?: string | null;
   dhw_target?: string | null;
   gas?: string[];
+  /** Współczynnik konwersji gazu kWh/m³ (Kocioł → Ostatnie 30 dni). */
+  gas_factor?: string | null;
+  /** Narastające liczniki czasu pracy palnika, po jednym na obieg (kolejność jak `gas`). */
+  boiler_runtime?: string[];
   boiler_settings?: string[];
   ebusd_zone_topic?: string;
   boiler_sf_mode?: string | null;

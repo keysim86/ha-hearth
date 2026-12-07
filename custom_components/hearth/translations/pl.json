@@ -142,6 +142,8 @@
               "dhw_temperature": "Ciepła woda — temperatura",
               "dhw_target": "Ciepła woda — cel",
               "gas": "Zużycie gazu",
+              "gas_factor": "Współczynnik konwersji gazu (kWh/m³)",
+              "boiler_runtime": "Czas pracy palnika (liczniki)",
               "boiler_settings": "Ustawienia (nastawy)",
               "ebusd_zone_topic": "ebusd — temat strefy (Veto)",
               "boiler_sf_mode": "Tryb specjalny (SF)",
@@ -153,6 +155,8 @@
               "boiler_flame": "binary_sensor on/off (np. ebusd bai/Flame).",
               "boiler_dhw_demand": "Włączony, gdy kocioł grzeje zasobnik albo wodę.",
               "gas": "Puste = gaz z panelu Energia. Wykresy dzienne i miesięczne ze statystyk.",
+              "gas_factor": "Np. ze sprzedawcy gazu. Zamienia m³ na kWh w karcie Kocioł → Ostatnie 30 dni (średnia współczynnika z każdego dnia). Niepotrzebny, gdy gaz jest w kWh.",
+              "boiler_runtime": "Narastające liczniki (min, h albo s) — po jednym na obieg, w tej samej kolejności co gaz (np. ogrzewanie, CWU). Minuty na dobę ze statystyk.",
               "boiler_settings": "Encje number / input_number (z −/+) oraz select / input_select (lista) w zakładce Kocioł → Serwis.",
               "ebusd_zone_topic": "Np. ebusd/ctlv2/Z1. W trybie Auto −/+ ogrzewania włącza Quick Veto (MQTT …SFMode, …QuickVetoTemp), zmiana trybu je kończy. Puste = zwykła zmiana nastawy.",
               "boiler_sf_mode": "Czujnik trybu specjalnego (np. auto / veto) — status „Veto do …”."

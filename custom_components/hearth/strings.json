@@ -142,6 +142,8 @@
               "dhw_temperature": "Hot water — temperature",
               "dhw_target": "Hot water — target",
               "gas": "Gas consumption",
+              "gas_factor": "Gas conversion factor (kWh/m³)",
+              "boiler_runtime": "Burner run time (counters)",
               "boiler_settings": "Settings",
               "ebusd_zone_topic": "ebusd — zone topic (Veto)",
               "boiler_sf_mode": "Special function mode (SF)",
@@ -153,6 +155,8 @@
               "boiler_flame": "On/off binary_sensor (e.g. ebusd bai/Flame).",
               "boiler_dhw_demand": "On while the boiler heats the hot water tank or serves hot water.",
               "gas": "Empty = gas from the Energy dashboard. Daily and monthly charts from statistics.",
+              "gas_factor": "E.g. from your gas supplier. Converts m³ to kWh on Boiler → Last 30 days (daily mean of the factor). Not needed when gas is in kWh.",
+              "boiler_runtime": "Increasing counters (min, h or s) — one per circuit, in the same order as gas (e.g. heating, hot water). Minutes per day from statistics.",
               "boiler_settings": "number / input_number entities (with −/+) and select / input_select (dropdown) on Boiler → Service.",
               "ebusd_zone_topic": "E.g. ebusd/ctlv2/Z1. In Auto mode heating −/+ starts Quick Veto (MQTT …SFMode, …QuickVetoTemp); changing the mode ends it. Empty = plain setpoint change.",
               "boiler_sf_mode": "Special function sensor (e.g. auto / veto) — “Veto until …” status."
