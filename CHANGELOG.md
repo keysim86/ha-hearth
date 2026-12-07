@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-07
+
 ### Dodano
 - **Kocioł → Ostatnie 30 dni**: gaz na dobę w kWh i czas pracy palnika w minutach, warstwowo po obiegach
   (ogrzewanie / ciepła woda), ze średnią z pełnych dni i podpowiedzią (czas także w godzinach). Gaz w m³ zamienia
