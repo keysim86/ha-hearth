@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-16
+
 ### Dodano
 - **Przesyłki DPD — termin i strona paczki**: karta paczki pokazuje planowany termin doręczenia, a po przełożeniu
   *Nowy termin* (np. „jutro, czwartek 17.12”). Przycisk *Strona w DPD* pobiera link do strony tej paczki w DPD
