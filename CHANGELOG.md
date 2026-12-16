@@ -7,6 +7,12 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Przesyłki DPD — termin i strona paczki**: karta paczki pokazuje planowany termin doręczenia, a po przełożeniu
+  *Nowy termin* (np. „jutro, czwartek 17.12”). Przycisk *Strona w DPD* pobiera link do strony tej paczki w DPD
+  (tam zmienia się termin i miejsce) i otwiera ją drugim dotknięciem; linku nigdzie nie zapisuje. Wymaga wersji
+  Polish Shipment Tracking z usługą `get_dpd_management_url` (fork `keysim86`).
+
 ## [0.31.0] - 2026-12-07
 
 ### Dodano

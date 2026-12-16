@@ -69,6 +69,8 @@ export interface Actions {
   goTo(tab: import("../types").Tab, page?: string): void;
   /** Zapis kilku pomocników input_number naraz (zakładka Zdrowie → Wprowadź dane). */
   saveNumbers(values: Array<[string, number]>, done: string): void;
+  /** Pobiera do ctx.links adres strony DPD jednej paczki. */
+  dpdPage(number: string): void;
 }
 
 export interface Ask {
@@ -105,6 +107,8 @@ export interface Ctx {
   sched?: import("./boiler").SchedEdit | null;
   /** Potwierdzenie czekające w karcie (pod wierszem o tym samym kluczu). */
   ask?: Ask | null;
+  /** Strony kurierów: numer przesyłki → adres z kodem dostępu ("" = pobieranie). Tylko w pamięci panelu. */
+  links?: Record<string, string>;
   /** Statystyki średnia/min/max (zakładka Zdrowie). */
   rows?: import("../data/health").RowsStore;
   /** Osoby zakładki Zdrowie (podwpisy integracji). */

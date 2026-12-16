@@ -52,6 +52,8 @@ export interface Hass {
   themes?: { darkMode?: boolean };
   config?: { time_zone?: string; latitude?: number; longitude?: number };
   user?: { id?: string; is_admin?: boolean; is_owner?: boolean; name?: string };
+  /** Usługi dostępne w HA (domena → nazwa). */
+  services?: Record<string, Record<string, unknown>>;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
   callService(domain: string, service: string, data?: Record<string, unknown>): Promise<unknown>;
   /** REST HA z tokenem zalogowanego konta (widoki integracji /api/hearth/…). */

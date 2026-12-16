@@ -24,7 +24,7 @@ import { outdoor } from "./views/outdoor";
 import { tile } from "./views/tiles";
 import { boilerView } from "./views/boiler";
 import { gasIds, gasView } from "./views/gas";
-import { hasShipments } from "./data/shipments";
+import { SHIP_DOMAIN, hasShipments } from "./data/shipments";
 import { shipmentsView } from "./views/shipments";
 import { loyaltyPage } from "./views/loyalty";
 import { energyView } from "./views/energy";
@@ -188,6 +188,8 @@ export class HearthPanel extends LitElement {
   @state() private coupons: { kind: CouponKind; konto: string; view: CouponView } | null = null;
   @state() private sched: SchedEdit | null = null;
   @state() private asking: Ask | null = null;
+  /** Adresy stron kurierów (z kodem dostępu) — tylko w pamięci, bez localStorage. */
+  @state() private links: Record<string, string> = {};
   private ebusd = new EbusdTimers();
   private attn = new AttentionSync();
 
@@ -725,6 +727,25 @@ export class HearthPanel extends LitElement {
       if (zone) this.actions.call("mqtt", "publish", { topic: `${zone}SFMode/set`, payload: "auto" });
     },
     toast: (text: string, action?: { label: string; run: () => void }) => this.toast(text, action),
+    dpdPage: async (number: string) => {
+      this.links = { ...this.links, [number]: "" };
+      try {
+        const r = await this.hass!.callWS<{ response?: { url?: string } }>({
+          type: "call_service",
+          domain: SHIP_DOMAIN,
+          service: "get_dpd_management_url",
+          service_data: { tracking_number: number },
+          return_response: true,
+        });
+        const url = r.response?.url ?? "";
+        if (!url.startsWith("https://")) throw new Error("brak adresu");
+        this.links = { ...this.links, [number]: url };
+      } catch (err) {
+        const { [number]: _, ...rest } = this.links;
+        this.links = rest;
+        this.toast(`Nie udało się pobrać strony DPD: ${(err as { message?: string })?.message ?? err}`);
+      }
+    },
     goTo: (tab: Tab, page?: string) => {
       if (this.tabs.includes(tab)) this.navigate(`${this.route?.prefix ?? "/hearth"}/${TAB_INFO[tab][0]}${page ? `/${page}` : ""}`);
       else this.toast(`Zakładka ${TAB_INFO[tab][1]} jest wyłączona w opcjach Hearth`);
@@ -976,6 +997,7 @@ export class HearthPanel extends LitElement {
       attn: this.attn.hidden ?? undefined,
       sched: this.sched,
       ask: this.asking,
+      links: this.links,
       rows: this.rows,
       health: this.healthList,
       role: this.accountRole,

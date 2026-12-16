@@ -40,6 +40,10 @@ export interface Shipment {
   location: string;
   /** Kod otwarcia skrytki (InPost, gdy paczka czeka) albo PIN odbioru (GLS) — tylko dla dorosłych. */
   code: string;
+  /** Planowany termin doręczenia (tylko DPD): data ISO albo tekst kuriera; "" = DPD nie podał. */
+  eta: string;
+  /** DPD przełożył doręczenie. */
+  moved: boolean;
   since: number;
   /** Przycisk odświeżenia tej przesyłki. */
   refresh?: string;
@@ -75,6 +79,9 @@ export function shipments(hass: Hass): Shipment[] {
       delivery: str(a.delivery_type),
       location: str(a.location),
       code: str(a.open_code) || str(a.pin),
+      // Inne kuriery mają w estimated_delivery daty o innym znaczeniu (DHL: datę bieżącego etapu).
+      eta: str(a.courier) === "dpd" ? str(a.estimated_delivery_date) || str(a.estimated_delivery) : "",
+      moved: str(a.courier) === "dpd" && a.delivery_rescheduled === true,
       since: Number.isFinite(at) ? at : Date.now(),
       refresh: refresh.get(number),
     });
@@ -100,3 +107,21 @@ export function ignoredShipments(hass: Hass): string[] {
 }
 
 export const courierName = (c: string) => COURIER[c] ?? (c ? c.charAt(0).toUpperCase() + c.slice(1) : "Przesyłka");
+
+/** Czy integracja potrafi dać link do strony paczki DPD (usługa get_dpd_management_url). */
+export const hasDpdPage = (hass: Hass) => Boolean(hass.services?.[SHIP_DOMAIN]?.get_dpd_management_url);
+
+const DAYS = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+
+/** „jutro, czwartek 17.12” z daty ISO; tekst kuriera bez takiej daty zostaje bez zmian. */
+export function etaLabel(eta: string, now = Date.now()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(eta);
+  if (!m) return eta;
+  const day = new Date(+m[1], +m[2] - 1, +m[3]);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  // Zaokrąglenie: doba zmiany czasu ma 23 albo 25 h.
+  const diff = Math.round((day.getTime() - today.getTime()) / 864e5);
+  const near = diff === 0 ? "dziś, " : diff === 1 ? "jutro, " : "";
+  return `${near}${DAYS[day.getDay()]} ${m[3]}.${m[2]}`;
+}

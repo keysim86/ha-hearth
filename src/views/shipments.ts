@@ -4,7 +4,7 @@
 // Dziecko nie widzi przesyłek ani kodów (strona tylko dla dorosłych, kafelek i sprawy też).
 
 import { html, nothing, svg, type TemplateResult } from "lit";
-import { DELIVERY, SHIP_DOMAIN, SHIP_STATUS, courierName, hasShipments, ignoredShipments, refreshAllButtons, shipments, type Shipment } from "../data/shipments";
+import { DELIVERY, SHIP_DOMAIN, SHIP_STATUS, courierName, etaLabel, hasDpdPage, hasShipments, ignoredShipments, refreshAllButtons, shipments, type Shipment } from "../data/shipments";
 import { askBar, isChild, since, type Ctx } from "./common";
 
 export const parcelIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg`<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"></path><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"></path><path d="m7.8 5.2 8.5 4.6"></path>`}</svg>`;
@@ -15,6 +15,16 @@ const KIND: Partial<Record<Shipment["status"], string>> = { waiting_for_pickup: 
 const codeFor = (ctx: Ctx, s: Shipment) =>
   s.code && !isChild(ctx) && (s.status === "waiting_for_pickup" || s.status === "handed_out_for_delivery") ? s.code : "";
 
+/** Strona paczki w DPD (tam zmienia się termin i miejsce). Dwa dotknięcia: najpierw pobranie linku, potem zwykły
+ *  odnośnik — okno otwierane po czekaniu na odpowiedź blokują przeglądarki i aplikacja HA. */
+function dpdPage(ctx: Ctx, s: Shipment): TemplateResult | typeof nothing {
+  if (s.courier !== "dpd" || !hasDpdPage(ctx.hass)) return nothing;
+  const link = ctx.links?.[s.number];
+  return link
+    ? html`<a class="btn hot" href=${link} target="_blank" rel="noopener noreferrer">Otwórz stronę DPD ↗</a>`
+    : html`<button class="btn" type="button" ?disabled=${link === ""} @click=${() => ctx.actions.dpdPage(s.number)}>${link === "" ? "Pobieram…" : "Strona w DPD"}</button>`;
+}
+
 function card(ctx: Ctx, s: Shipment): TemplateResult {
   const code = codeFor(ctx, s);
   const where = [DELIVERY[s.delivery], s.location].filter(Boolean).join(" · ");
@@ -22,12 +32,16 @@ function card(ctx: Ctx, s: Shipment): TemplateResult {
     <div class="ship-h"><span class="ship-c">${courierName(s.courier)}</span><span class="ship-st">${SHIP_STATUS[s.status][0]}</span><small>${since(s.since)} temu</small></div>
     <b class="ship-from">${s.sender || "Nadawca nieznany"}</b>
     ${where ? html`<span class="ship-loc">${where}</span>` : nothing}
+    ${s.eta || s.moved
+      ? html`<div class="ship-eta ${s.moved ? "moved" : ""}"><span>${s.moved ? "Nowy termin" : "Planowane doręczenie"}</span><b>${s.eta ? etaLabel(s.eta) : "DPD przełożył doręczenie"}</b></div>`
+      : nothing}
     ${code
       ? html`<div class="ship-code"><span>${s.status === "waiting_for_pickup" ? "kod odbioru" : "PIN dla kuriera"}</span><b>${code}</b></div>`
       : nothing}
     <span class="ship-no">${s.number}</span>
     <div class="acts">
       ${s.refresh ? html`<button class="btn" type="button" @click=${() => ctx.actions.call("button", "press", { entity_id: s.refresh })}>Odśwież</button>` : nothing}
+      ${dpdPage(ctx, s)}
       <button class="btn" type="button" @click=${() => ctx.actions.ask({ key: `ship:${s.number}`, ok: "Ukryj", text: `Ukryć przesyłkę ${s.number}? Wróci przyciskiem „Przywróć” na dole listy.`,
         run: () => ctx.actions.call(SHIP_DOMAIN, "ignore_shipment", { tracking_number: s.number }) })}>Ukryj</button>
     </div>

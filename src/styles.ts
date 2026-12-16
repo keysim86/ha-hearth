@@ -450,11 +450,15 @@ dialog.pdlg { width: min(720px, calc(100% - 24px)); }
 .ship-h small { margin-left: auto; color: var(--muted); font-size: 12.5px; }
 .ship-from { font-size: 15px; overflow-wrap: anywhere; }
 .ship-loc { font-size: 12.5px; color: var(--muted); }
+.ship-eta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.ship-eta span { font-size: 12.5px; color: var(--muted); }
+.ship-eta.moved { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--frost) 14%, var(--surface-2)); }
 .ship-code { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ok) 12%, var(--surface-2)); }
 .ship-code span { font-size: 12.5px; color: var(--muted); }
 .ship-code b { font-family: var(--f-mono); font-size: 22px; letter-spacing: .12em; }
 .ship-no { font-family: var(--f-mono); font-size: 12.5px; color: var(--faint); overflow-wrap: anywhere; }
 .ship .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.ship .acts a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ship-track { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 18px; }
 .ship-track label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); flex: 1 1 260px; }
 .ship-track label small { color: var(--faint); }
