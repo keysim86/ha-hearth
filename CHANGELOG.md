@@ -13,6 +13,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
   (tam zmienia się termin i miejsce) i otwiera ją drugim dotknięciem; linku nigdzie nie zapisuje. Wymaga wersji
   Polish Shipment Tracking z usługą `get_dpd_management_url` (fork `keysim86`).
 
+### Naprawiono
+- **Przesyłki DPD — „Odśwież” na karcie paczki** naciskało przycisk „zarządzaj” integracji (też ma numer paczki):
+  paczka się nie odświeżała, a link do jej strony z kodem dostępu trafiał na szynę zdarzeń HA.
+
 ## [0.31.0] - 2026-12-07
 
 ### Dodano

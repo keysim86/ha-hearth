@@ -58,8 +58,10 @@ export function shipments(hass: Hass): Shipment[] {
   const refresh = new Map<string, string>();
   for (const e of Object.values(hass.entities)) {
     if (e.platform !== SHIP_DOMAIN || !e.entity_id.startsWith("button.")) continue;
-    const n = str(hass.states[e.entity_id]?.attributes.tracking_number);
-    if (n) refresh.set(n, e.entity_id);
+    const a = hass.states[e.entity_id]?.attributes;
+    const n = str(a?.tracking_number);
+    // Przycisk „zarządzaj” (DPD) też ma numer paczki, a zamiast odświeżać wysyła na szynę zdarzeń link z kodem dostępu.
+    if (n && a?.action !== "manage_url") refresh.set(n, e.entity_id);
   }
   const out: Shipment[] = [];
   for (const e of Object.values(hass.entities)) {
