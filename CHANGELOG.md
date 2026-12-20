@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-20
+
 ### Dodano
 - **Dom → Szambo**: kafelek pod odpadami z napełnieniem zbiornika (liczonym z wodomierza) i terminem zamówienia wywozu —
   pasek z procentem, a gdy zbliża się ostatni termin zamówienia (zapas z ustawień integracji) pomarańczowa ramka,
