@@ -434,6 +434,20 @@ dialog.pdlg { width: min(720px, calc(100% - 24px)); }
 .box2.shipbox.full .gico { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
 .box2.shipbox.bad { border-color: var(--crit); }
 .box2.shipbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.box2.septic { font: inherit; color: inherit; text-align: left; width: 100%; }
+button.box2.septic { cursor: pointer; }
+button.box2.septic:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.box2.septic .gico { background: var(--air-soft); color: var(--air); }
+.box2.septic .spct { font-size: 20px; font-variant-numeric: tabular-nums; }
+.sbar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.sbar i { display: block; height: 100%; border-radius: 3px; background: var(--ok); transition: width .4s; }
+.box2.septic.idle .gico { background: var(--surface-2); color: var(--muted); }
+.box2.septic.warn { border-color: var(--ember); }
+.box2.septic.warn .gico { background: var(--ember-soft); color: var(--ember); }
+.box2.septic.warn .sbar i { background: var(--ember); }
+.box2.septic.crit { border-color: var(--crit); }
+.box2.septic.crit .gico { background: color-mix(in srgb, var(--crit) 18%, transparent); color: var(--crit); }
+.box2.septic.crit .sbar i { background: var(--crit); }
 .ship-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ship-top h2 { margin: 0; }
 .ships { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }

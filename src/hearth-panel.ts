@@ -750,6 +750,7 @@ export class HearthPanel extends LitElement {
       if (this.tabs.includes(tab)) this.navigate(`${this.route?.prefix ?? "/hearth"}/${TAB_INFO[tab][0]}${page ? `/${page}` : ""}`);
       else this.toast(`Zakładka ${TAB_INFO[tab][1]} jest wyłączona w opcjach Hearth`);
     },
+    openPath: (path: string) => this.navigate(path),
     saveNumbers: (values: Array<[string, number]>, done: string) => {
       Promise.all(values.map(([entity_id, value]) => this.hass!.callService(entity_id.split(".")[0], "set_value", { entity_id, value })))
         .then(() => this.toast(done))

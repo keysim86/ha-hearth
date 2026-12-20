@@ -1,7 +1,8 @@
-// Zakładka Dom: osoby, bramy i garaże, skrzynka pocztowa, odpady, PAYBACK, Lidl Plus, Moja Biedronka, prognoza pogody.
+// Zakładka Dom: osoby, bramy i garaże, skrzynka pocztowa, odpady, szambo, PAYBACK, Lidl Plus, Moja Biedronka, prognoza pogody.
 
 import { html, nothing, type TemplateResult } from "lit";
 import { stem, wasteEvents } from "../data/waste";
+import { septicBox } from "./septic";
 import { forecast, wmo } from "../data/weather";
 import { f1, num, round, zl } from "../format";
 import { doorIcon, gateIcon, icon, mailIcon, steps as stepsIcon, weatherIcon } from "../svg";
@@ -796,10 +797,11 @@ function weather(ctx: Ctx): TemplateResult | typeof nothing {
 }
 
 export function homeView(ctx: Ctx): TemplateResult {
-  const mail = mailbox(ctx), ship = shipmentsBox(ctx), bins = waste(ctx);
-  // Skrzynka i przesyłki jedna pod drugą, obok odpady.
+  const mail = mailbox(ctx), ship = shipmentsBox(ctx), bins = waste(ctx), tank = septicBox(ctx);
+  // Skrzynka i przesyłki jedna pod drugą, obok odpady, a pod nimi szambo.
   const left = mail !== nothing && ship !== nothing ? html`<div class="boxcol">${mail}${ship}</div>` : html`${mail}${ship}`;
-  const top = mail !== nothing || ship !== nothing || bins !== nothing ? html`<div class="cards two top">${left}${bins}</div>` : nothing;
+  const right = bins !== nothing && tank !== nothing ? html`<div class="boxcol">${bins}${tank}</div>` : html`${bins}${tank}`;
+  const top = mail !== nothing || ship !== nothing || bins !== nothing || tank !== nothing ? html`<div class="cards two top">${left}${right}</div>` : nothing;
   return html`${persons(ctx)} ${gates(ctx)}
     ${top !== nothing ? html`<section class="sec">${top}</section>` : nothing}
     ${weather(ctx)}`;

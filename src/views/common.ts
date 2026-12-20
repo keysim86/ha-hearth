@@ -67,6 +67,8 @@ export interface Actions {
   toast(text: string, action?: { label: string; run: () => void }): void;
   /** Przejście do zakładki (i strony), np. z kafelka na Teraz do Zakupy → Przesyłki. */
   goTo(tab: import("../types").Tab, page?: string): void;
+  /** Przejście do innego panelu HA po adresie (np. pulpit integracji), bez przeładowania strony. */
+  openPath(path: string): void;
   /** Zapis kilku pomocników input_number naraz (zakładka Zdrowie → Wprowadź dane). */
   saveNumbers(values: Array<[string, number]>, done: string): void;
   /** Pobiera do ctx.links adres strony DPD jednej paczki. */

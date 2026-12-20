@@ -7,6 +7,14 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Dom → Szambo**: kafelek pod odpadami z napełnieniem zbiornika (liczonym z wodomierza) i terminem zamówienia wywozu —
+  pasek z procentem, a gdy zbliża się ostatni termin zamówienia (zapas z ustawień integracji) pomarańczowa ramka,
+  po terminie czerwona; po złożeniu zamówienia „zamówione” z terminem wywozu. Administrator dotknięciem otwiera pulpit
+  integracji (`/szambo-wywoz`: zamawianie, faktury, historia), pozostali dorośli widzą sam stan, konto dziecka nic.
+  Czyta tylko `sensor.szambo_napelnienie` i `sensor.szambo_zamowiony_wywoz` (własna integracja Szambo, bez danych
+  osobowych); wykrywany sam, bez opcji i bez restartu HA.
+
 ## [0.32.0] - 2026-12-16
 
 ### Dodano
