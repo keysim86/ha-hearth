@@ -840,7 +840,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; paddi
 .alert.info .asev { background: var(--frost-soft); color: var(--frost); }
 .atxt { display: grid; }
 .atxt small { color: var(--muted); font-size: 12.5px; }
-.tbadge { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: 8px; background: var(--crit); color: #fff; font-size: 11px; vertical-align: 1px; }
+.tbadge { position: relative; display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: 8px; background: var(--crit); color: #fff; font-size: 11px; vertical-align: 1px; }
 .tbadge.info { background: #ee524f; }
 .agent { width: 100%; height: calc(100vh - 170px); min-height: 480px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 
@@ -990,11 +990,12 @@ form.ocell .orow { margin-top: 6px; }
   background: radial-gradient(closest-side at 35% 50%, rgba(38, 224, 255, .28), transparent), radial-gradient(closest-side at 68% 46%, rgba(255, 79, 216, .22), transparent); }
 :host([neon][fx]) .sky::after { animation: hearth-twinkle 3.6s ease-in-out infinite alternate; }
 :host([neon][fx]) .sky i { animation: hearth-aurora 28s ease-in-out infinite alternate; will-change: transform; }
-:host([neon][fx]) .tbadge { animation: hearth-pulse 2.4s ease-in-out infinite; }
+:host([neon][fx]) .tbadge::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--crit) 25%, transparent), 0 0 14px var(--crit); animation: hearth-pulse 2.4s ease-in-out infinite; }
 @keyframes hearth-twinkle { from { opacity: .15; } to { opacity: .85; } }
 @keyframes hearth-aurora { from { transform: translateX(-7%) scaleY(.92); } to { transform: translateX(7%) scaleY(1.1); } }
-@keyframes hearth-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--crit) 25%, transparent), 0 0 14px var(--crit); } }
-@media (prefers-reduced-motion: reduce) { :host([neon][fx]) .sky::after, :host([neon][fx]) .sky i, :host([neon][fx]) .tbadge { animation: none; } }
+@keyframes hearth-pulse { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :host([neon][fx]) .sky::after, :host([neon][fx]) .sky i, :host([neon][fx]) .tbadge::after { animation: none; } }
 /* Żywe niebo: pora dnia (data-phase) i pogoda (data-wx) — sky.ts. */
 :host([neon]) .sky[data-phase="twilight"] {
   background: radial-gradient(1200px 360px at 50% 470px, rgba(255, 128, 92, .30), transparent 66%),
@@ -1011,12 +1012,24 @@ form.ocell .orow { margin-top: 6px; }
 :host([neon]) .sky:is([data-wx="cloud"], [data-wx="rain"], [data-wx="pour"], [data-wx="storm"], [data-wx="snow"], [data-wx="sleet"], [data-wx="fog"])::before,
 :host([neon]) .sky:is([data-wx="cloud"], [data-wx="rain"], [data-wx="pour"], [data-wx="storm"], [data-wx="snow"], [data-wx="sleet"], [data-wx="fog"])::after { opacity: .12; animation: none; }
 :host([neon]) .sky:is([data-wx="cloud"], [data-wx="rain"], [data-wx="pour"], [data-wx="storm"], [data-wx="sleet"]) i { opacity: .22; }
-:host([neon]) .sky .wx { position: absolute; left: 0; right: 0; top: 0; height: 1000px;
+:host([neon]) .sky .wx { position: absolute; left: 0; right: 0; top: 0; height: 1000px; overflow: hidden;
+  --deszcz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23b4d4ff' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-2.5 13M50 28l-2.5 13M88 10l-2.5 13M110 56l-2.5 13M32 68l-2.5 13M70 90l-2.5 13M98 100l-2.5 13'/%3E%3C/g%3E%3C/svg%3E");
+  --snieg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23f2f6ff' fill-opacity='.85'%3E%3Ccircle cx='18' cy='22' r='2.2'/%3E%3Ccircle cx='74' cy='10' r='1.6'/%3E%3Ccircle cx='118' cy='46' r='2.4'/%3E%3Ccircle cx='46' cy='78' r='1.8'/%3E%3Ccircle cx='96' cy='104' r='2'/%3E%3Ccircle cx='14' cy='122' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
-:host([neon]) .sky[data-wx="rain"] .wx, :host([neon]) .sky[data-wx="sleet"] .wx { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23b4d4ff' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-2.5 13M50 28l-2.5 13M88 10l-2.5 13M110 56l-2.5 13M32 68l-2.5 13M70 90l-2.5 13M98 100l-2.5 13'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23b4d4ff' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-2.5 13M50 28l-2.5 13M88 10l-2.5 13M110 56l-2.5 13M32 68l-2.5 13M70 90l-2.5 13M98 100l-2.5 13'/%3E%3C/g%3E%3C/svg%3E"); background-size: 120px 120px, 190px 190px; opacity: .8; }
-:host([neon]) .sky[data-wx="pour"] .wx, :host([neon]) .sky[data-wx="storm"] .wx { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23b4d4ff' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-2.5 13M50 28l-2.5 13M88 10l-2.5 13M110 56l-2.5 13M32 68l-2.5 13M70 90l-2.5 13M98 100l-2.5 13'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23b4d4ff' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-2.5 13M50 28l-2.5 13M88 10l-2.5 13M110 56l-2.5 13M32 68l-2.5 13M70 90l-2.5 13M98 100l-2.5 13'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23b4d4ff' stroke-opacity='.55' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M14 4l-2.5 13M50 28l-2.5 13M88 10l-2.5 13M110 56l-2.5 13M32 68l-2.5 13M70 90l-2.5 13M98 100l-2.5 13'/%3E%3C/g%3E%3C/svg%3E"); background-size: 90px 90px, 120px 120px, 190px 190px; }
-:host([neon]) .sky[data-wx="snow"] .wx { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23f2f6ff' fill-opacity='.85'%3E%3Ccircle cx='18' cy='22' r='2.2'/%3E%3Ccircle cx='74' cy='10' r='1.6'/%3E%3Ccircle cx='118' cy='46' r='2.4'/%3E%3Ccircle cx='46' cy='78' r='1.8'/%3E%3Ccircle cx='96' cy='104' r='2'/%3E%3Ccircle cx='14' cy='122' r='1.5'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23f2f6ff' fill-opacity='.85'%3E%3Ccircle cx='18' cy='22' r='2.2'/%3E%3Ccircle cx='74' cy='10' r='1.6'/%3E%3Ccircle cx='118' cy='46' r='2.4'/%3E%3Ccircle cx='46' cy='78' r='1.8'/%3E%3Ccircle cx='96' cy='104' r='2'/%3E%3Ccircle cx='14' cy='122' r='1.5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 140px 140px, 230px 230px; }
-:host([neon]) .sky[data-wx="sleet"] .wx::before { content: ""; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23f2f6ff' fill-opacity='.85'%3E%3Ccircle cx='18' cy='22' r='2.2'/%3E%3Ccircle cx='74' cy='10' r='1.6'/%3E%3Ccircle cx='118' cy='46' r='2.4'/%3E%3Ccircle cx='46' cy='78' r='1.8'/%3E%3Ccircle cx='96' cy='104' r='2'/%3E%3Ccircle cx='14' cy='122' r='1.5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 200px 200px; opacity: .7; }
+/* Opady: warstwa na każdy rozmiar kafla, przesuwana o jego wysokość (transform) — ekran nie przemalowuje się co klatkę.
+   Wygaszanie ku dołowi (maska) zostaje na .wx, więc nie jedzie razem z kroplami. */
+:host([neon]) .sky .wx > b { display: none; position: absolute; left: 0; right: 0; top: calc(-1 * var(--kafel)); bottom: 0; background-size: var(--kafel) var(--kafel); }
+:host([neon]) .sky:is([data-wx="rain"], [data-wx="sleet"]) .wx { opacity: .8; }
+:host([neon]) .sky:is([data-wx="rain"], [data-wx="sleet"]) .wx > b:nth-child(-n+2), :host([neon]) .sky:is([data-wx="pour"], [data-wx="storm"]) .wx > b { display: block; background-image: var(--deszcz); }
+:host([neon]) .sky:is([data-wx="rain"], [data-wx="sleet"]) .wx > b:nth-child(1) { --kafel: 120px; }
+:host([neon]) .sky:is([data-wx="rain"], [data-wx="sleet"]) .wx > b:nth-child(2) { --kafel: 190px; }
+:host([neon]) .sky:is([data-wx="pour"], [data-wx="storm"]) .wx > b:nth-child(1) { --kafel: 90px; }
+:host([neon]) .sky:is([data-wx="pour"], [data-wx="storm"]) .wx > b:nth-child(2) { --kafel: 120px; }
+:host([neon]) .sky:is([data-wx="pour"], [data-wx="storm"]) .wx > b:nth-child(3) { --kafel: 190px; }
+:host([neon]) .sky[data-wx="snow"] .wx > b:nth-child(-n+2) { display: block; background-image: var(--snieg); }
+:host([neon]) .sky[data-wx="snow"] .wx > b:nth-child(1) { --kafel: 140px; }
+:host([neon]) .sky[data-wx="snow"] .wx > b:nth-child(2) { --kafel: 230px; }
+:host([neon]) .sky[data-wx="sleet"] .wx > b:nth-child(3) { display: block; --kafel: 200px; background-image: var(--snieg); opacity: .7; }
 :host([neon]) .sky[data-wx="fog"] .wx { background: radial-gradient(60% 14% at 30% 33%, rgba(205, 218, 255, .2), transparent 70%),
     radial-gradient(55% 13% at 72% 40%, rgba(205, 218, 255, .18), transparent 70%), linear-gradient(transparent 18%, rgba(190, 205, 240, .14) 36%, rgba(190, 205, 240, .1) 46%, transparent 60%); }
 :host([neon]) .sky:is([data-wx="cloud"], [data-wx="partly"], [data-wx="rain"], [data-wx="pour"], [data-wx="storm"], [data-wx="snow"], [data-wx="sleet"]) .wx::after {
@@ -1025,20 +1038,20 @@ form.ocell .orow { margin-top: 6px; }
     radial-gradient(260px 70px at 86% 110px, rgba(196, 210, 245, .13), transparent 70%), radial-gradient(320px 84px at 38% 170px, rgba(196, 210, 245, .10), transparent 70%); }
 :host([neon]) .sky[data-wx="partly"] .wx::after { opacity: .55; }
 :host([neon]) .sky[data-phase="day"] .wx::after { filter: brightness(1.6); }
-:host([neon][fx]) .sky:is([data-wx="rain"], [data-wx="sleet"]) .wx { animation: hearth-rain .7s linear infinite; }
-:host([neon][fx]) .sky:is([data-wx="pour"], [data-wx="storm"]) .wx { animation: hearth-pour .5s linear infinite; }
-:host([neon][fx]) .sky[data-wx="snow"] .wx, :host([neon][fx]) .sky[data-wx="sleet"] .wx::before { animation: hearth-snow 11s linear infinite; }
+:host([neon][fx]) .sky:is([data-wx="rain"], [data-wx="sleet"]) .wx > b:nth-child(-n+2) { animation: hearth-fall .7s linear infinite; will-change: transform; }
+:host([neon][fx]) .sky:is([data-wx="pour"], [data-wx="storm"]) .wx > b { animation: hearth-fall .5s linear infinite; will-change: transform; }
+:host([neon][fx]) .sky[data-wx="snow"] .wx > b:nth-child(-n+2) { animation: hearth-fall 11s linear infinite; will-change: transform; }
+:host([neon][fx]) .sky[data-wx="sleet"] .wx > b:nth-child(3) { animation: hearth-fall 15.7s linear infinite; will-change: transform; }
 :host([neon][fx]) .sky .wx::after { animation: hearth-clouds 70s ease-in-out infinite alternate; }
 :host([neon][fx]) .sky[data-wx="fog"] .wx { animation: hearth-fog 30s ease-in-out infinite alternate; }
 :host([neon][fx]) .sky[data-wx="storm"]::before { content: ""; position: absolute; inset: 0; height: auto; background: rgba(210, 225, 255, .9);
   -webkit-mask-image: linear-gradient(#000, transparent 70%); mask-image: linear-gradient(#000, transparent 70%); opacity: 0; animation: hearth-flash 9s linear infinite; }
-@keyframes hearth-rain { to { background-position: 0 120px, 0 190px; } }
-@keyframes hearth-pour { to { background-position: 0 90px, 0 120px, 0 190px; } }
-@keyframes hearth-snow { to { background-position: 0 140px, 0 230px; } }
+@keyframes hearth-fall { to { transform: translate3d(0, var(--kafel), 0); } }
 @keyframes hearth-clouds { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 @keyframes hearth-fog { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 @keyframes hearth-flash { 0%, 90.5%, 92.5%, 94%, 100% { opacity: 0; } 91% { opacity: .32; } 93% { opacity: .18; } }
-@media (prefers-reduced-motion: reduce) { :host([neon][fx]) .sky .wx, :host([neon][fx]) .sky .wx::before, :host([neon][fx]) .sky .wx::after, :host([neon][fx]) .sky::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :host([neon][fx]) .sky *, :host([neon][fx]) .sky *::after, :host([neon][fx]) .sky::before,
+  :host([neon][fx]) .sky::after { animation: none !important; } }
 
 :host([neon]) .top h1 { font-stretch: 112%; text-shadow: 0 0 28px rgba(38, 224, 255, .3); }
 :host([neon]) .tabs a.on { text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
@@ -1190,8 +1203,8 @@ dialog.more::backdrop { background: rgba(10, 14, 18, .45); }
 .lh-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
 .lh-dleg { display: inline-flex; align-items: center; gap: 2px; }
 .lh-dleg svg { width: 14px; height: 14px; overflow: visible; }
-:host([fx]) .lh .flow { animation: lh-flow 1.4s linear infinite; }
-:host([fx]) .lh .pipe { animation: lh-pipe 1.6s linear infinite; }
+:host([fx]) .lh .flow { animation: lh-flow 1.4s steps(19) infinite; }
+:host([fx]) .lh .pipe { animation: lh-pipe 1.6s steps(22) infinite; }
 :host([fx]) .lh .smoke circle { animation: lh-smoke 7s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 :host([fx]) .lh .smoke circle:nth-child(2) { animation-delay: -1.75s; }
 :host([fx]) .lh .smoke circle:nth-child(3) { animation-delay: -3.5s; }
@@ -1206,6 +1219,12 @@ dialog.more::backdrop { background: rgba(10, 14, 18, .45); }
 @keyframes lh-shimmer { from { opacity: .25; } to { opacity: .85; } }
 @keyframes lh-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { :host([fx]) .lh * { animation: none !important; } }
+
+/* „Spokojnie” w Neonie: bez animacji w tle i na kartach — także tych, które wyłącza systemowe „ogranicz ruch” (płomyk,
+   poświata pokrętła, wentylator, brama w ruchu, automat w toku). Stan dalej pokazują kolor i napis. */
+:host([neon]:not([fx])) .chip.heat .flame, :host([neon]:not([fx])) .dev.on .fanico,
+:host([neon]:not([fx])) .gate.moving .gico, :host([neon]:not([fx])) .pbcard.busy .pbpts b { animation: none; }
+:host([neon]:not([fx])) .dial.heating::before { animation: none; opacity: .5; }
 
 /* Mikroanimacje (Neon z efektami). Wejście kart gra hearth-panel.ts, przewijanie liczb — common.ts (roll).
    Iskra po zamknięciu ostatniej sprawy „Wymaga uwagi” (klasa .spark należy do wykresów, stąd .cleared). */

@@ -939,7 +939,7 @@ export class HearthPanel extends LitElement {
           <div role="radiogroup" aria-label="Efekty ruchu" style="display:grid;gap:8px">
             ${fx(null, "Automatycznie", this.narrow ? "teraz: spokojnie (mały ekran)" : "teraz: pełne (duży ekran)")}
             ${fx("on", "Pełne", "migoczące gwiazdy, płynąca zorza, pulsujące znaczniki")}
-            ${fx("off", "Spokojnie", "bez ruchu; przy systemowym „ogranicz ruch” zawsze spokojnie")}
+            ${fx("off", "Spokojnie", "bez animacji w tle i na kartach; przy systemowym „ogranicz ruch” zawsze spokojnie")}
           </div>`
         : nothing}`;
   }
@@ -1128,7 +1128,7 @@ export class HearthPanel extends LitElement {
 
     // Żywe niebo: pora dnia i pogoda (sky.ts) — tylko w wyglądzie Neon.
     const sky = this.look === "neon"
-      ? html`<div class="sky" data-phase=${skyPhase(hass)} data-wx=${skyWeather(hass, this.options, () => this.requestUpdate())} aria-hidden="true"><i></i><span class="wx"></span></div>`
+      ? html`<div class="sky" data-phase=${skyPhase(hass)} data-wx=${skyWeather(hass, this.options, () => this.requestUpdate())} aria-hidden="true"><i></i><span class="wx"><b></b><b></b><b></b></span></div>`
       : nothing;
     return html`${sky}<div class="wrap s-${this.roomStyle} ${showNav && !this.narrow ? "with-side" : ""} ${showNav && this.narrow ? "with-bar" : ""}">
         ${side}

@@ -23,6 +23,11 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
   przy zmianie strony, liczby (pasek domu, podsumowanie kotła, licznik spraw) przewijają się przy zmianie wartości,
   a po zamknięciu ostatniej sprawy w *Wymaga uwagi* pojawia się iskra. Tylko przy efektach „Pełne” i bez systemowego
   „ogranicz ruch”.
+- **Efekty „Spokojnie” (Neon)**: zatrzymują też płomyk, poświatę pokręteł, wentylator, bramę w ruchu i automat w toku —
+  dotąd ruszały się mimo „bez ruchu”.
+- **Systemowe „ogranicz ruch” przy efektach „Pełne”**: deszcz, śnieg, mgła i błyski burzy przestają się ruszać.
+- **Efekty „Pełne” lżejsze**: deszcz i śnieg przesuwają gotowe warstwy zamiast przemalowywać ekran, pulsujące znaczniki
+  rozjaśniają warstwę pod spodem, a linia ciepła i rury w Żywym domu przemalowują się kilka razy rzadziej.
 
 ## [0.33.0] - 2026-12-20
 
