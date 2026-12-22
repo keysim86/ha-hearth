@@ -7,3 +7,8 @@ dev/options.json
 dev/health*.json
 dev/loga/
 dev/bring-catalog*.json
+# Zewnętrzne skille Claude Code instalowane lokalnie (npx skills)
+.claude/skills/break-ui/
+.claude/skills/emil-design-eng/
+.claude/skills/review-animations/
+skills-lock.json
