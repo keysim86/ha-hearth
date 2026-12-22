@@ -7,27 +7,32 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
-### Zmieniono
+## [0.34.0] - 2026-12-23
+
+### Dodano
+- **Wymaga uwagi — „Cofnij”**: po „zrobione” albo „jutro” (gest i przyciski) przez kilka sekund jest dymek, który przywraca
+  sprawę.
 - **Reakcja na dotyk**: przyciski lekko się ściskają przy naciśnięciu, a karty i wiersze ciemnieją — widać, że dotknięcie
   weszło, zanim HA potwierdzi zmianę.
+
+### Zmieniono
 - **Przełączniki**: długa nazwa łamie się na dwie linie zamiast urywać po kilku literach.
-- **Wymaga uwagi — „Cofnij”**: po „zrobione” albo „jutro” (gest i przyciski) pojawia się dymek, który przywraca sprawę.
+- **Efekty „Pełne” lżejsze** (Neon): deszcz i śnieg przesuwają gotowe warstwy zamiast przemalowywać ekran, pulsujące
+  znaczniki rozjaśniają warstwę pod spodem, a linia ciepła i rury w Żywym domu przemalowują się kilka razy rzadziej.
 
 ### Naprawiono
 - **Wymaga uwagi — przesuwanie palcem**: karta idzie dokładnie za palcem; stany przysłane przez HA w trakcie gestu nie
   zostawiają jej przesuniętej; gest przerwany przez przeglądarkę albo system niczego nie zatwierdza.
-- **Ciepło → Pierścienie na telefonie**: długa nazwa pokoju nie rozpycha strony poza ekran.
-- **Ciepło → Pokrętła na telefonie**: karta nie zostaje uniesiona po dotknięciu.
-- **Odmiana po liczbie**: „2 pracują”, „5 otwartych”, „2 aktywne kupony”.
 - **Mikroanimacje (Neon z efektami)** — opisane w 0.21.0, ale ich style nie trafiły do wydania: karty wjeżdżają kolejno
   przy zmianie strony, liczby (pasek domu, podsumowanie kotła, licznik spraw) przewijają się przy zmianie wartości,
   a po zamknięciu ostatniej sprawy w *Wymaga uwagi* pojawia się iskra. Tylko przy efektach „Pełne” i bez systemowego
   „ogranicz ruch”.
-- **Efekty „Spokojnie” (Neon)**: zatrzymują też płomyk, poświatę pokręteł, wentylator, bramę w ruchu i automat w toku —
-  dotąd ruszały się mimo „bez ruchu”.
+- **Efekty „Spokojnie”**: zatrzymują też płomyk, poświatę pokręteł, wentylator, bramę w ruchu i automat w toku — dotąd
+  ruszały się mimo „bez ruchu”.
 - **Systemowe „ogranicz ruch” przy efektach „Pełne”**: deszcz, śnieg, mgła i błyski burzy przestają się ruszać.
-- **Efekty „Pełne” lżejsze**: deszcz i śnieg przesuwają gotowe warstwy zamiast przemalowywać ekran, pulsujące znaczniki
-  rozjaśniają warstwę pod spodem, a linia ciepła i rury w Żywym domu przemalowują się kilka razy rzadziej.
+- **Ciepło → Pierścienie na telefonie**: długa nazwa pokoju nie rozpycha strony poza ekran.
+- **Ciepło → Pokrętła na telefonie**: karta nie zostaje uniesiona po dotknięciu.
+- **Odmiana po liczbie**: „2 pracują”, „5 otwartych”, „2 aktywne kupony”.
 
 ## [0.33.0] - 2026-12-20
 
