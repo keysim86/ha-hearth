@@ -19,6 +19,10 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 - **Ciepło → Pierścienie na telefonie**: długa nazwa pokoju nie rozpycha strony poza ekran.
 - **Ciepło → Pokrętła na telefonie**: karta nie zostaje uniesiona po dotknięciu.
 - **Odmiana po liczbie**: „2 pracują”, „5 otwartych”, „2 aktywne kupony”.
+- **Mikroanimacje (Neon z efektami)** — opisane w 0.21.0, ale ich style nie trafiły do wydania: karty wjeżdżają kolejno
+  przy zmianie strony, liczby (pasek domu, podsumowanie kotła, licznik spraw) przewijają się przy zmianie wartości,
+  a po zamknięciu ostatniej sprawy w *Wymaga uwagi* pojawia się iskra. Tylko przy efektach „Pełne” i bez systemowego
+  „ogranicz ruch”.
 
 ## [0.33.0] - 2026-12-20
 

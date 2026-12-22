@@ -1207,6 +1207,23 @@ dialog.more::backdrop { background: rgba(10, 14, 18, .45); }
 @keyframes lh-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { :host([fx]) .lh * { animation: none !important; } }
 
+/* Mikroanimacje (Neon z efektami). Wejście kart gra hearth-panel.ts, przewijanie liczb — common.ts (roll).
+   Iskra po zamknięciu ostatniej sprawy „Wymaga uwagi” (klasa .spark należy do wykresów, stąd .cleared). */
+:host([neon][fx]) .roll { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  :host([neon][fx]) .arow.ok.cleared .aico { position: relative; animation: hearth-pop .45s cubic-bezier(.22, 1.3, .36, 1) backwards; }
+  :host([neon][fx]) .arow.ok.cleared .aico::before { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px;
+    border-radius: 50%; opacity: 0; animation: hearth-sparks .8s cubic-bezier(.2, .6, .35, 1) .1s;
+    box-shadow: 0 -24px var(--ok), 21px -12px var(--accent), 21px 12px var(--ok), 0 24px var(--accent), -21px 12px var(--ok), -21px -12px var(--accent); }
+  :host([neon][fx]) .arow.ok.cleared .aico::after { content: ""; position: absolute; inset: -2px; border: 2px solid var(--ok); border-radius: inherit;
+    opacity: 0; animation: hearth-ring .8s cubic-bezier(.23, 1, .32, 1) .1s; }
+  :host([neon][fx]) .arow.ok.cleared b { animation: hearth-rise .4s cubic-bezier(.23, 1, .32, 1) .1s backwards; }
+}
+@keyframes hearth-pop { from { transform: scale(.7); opacity: 0; } }
+@keyframes hearth-sparks { from { transform: scale(.35); opacity: 1; } 60% { opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes hearth-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes hearth-rise { from { translate: 0 6px; opacity: 0; } }
+
 /* Wciśnięcie: odpowiedź na dotyk od razu, zanim HA potwierdzi zmianę. Małe kontrolki lekko się ściskają, szerokie
    (karty, wiersze) tylko ciemnieją — uciekająca spod palca krawędź gubiłaby klik. Przyciski „przytrzymaj” mają własny
    pasek postępu (ściśnięcie mogłoby zsunąć je spod wskaźnika i przerwać przytrzymanie). */

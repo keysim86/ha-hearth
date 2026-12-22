@@ -29,7 +29,7 @@ export function boilerState(ctx: Ctx): { text: string; burning: boolean; sub: st
 }
 
 const cell = (label: string, value: TemplateResult | string, sub: TemplateResult | string) =>
-  html`<div class="hcell"><span class="hlabel">${label}</span><span class="hval">${typeof value === "string" ? roll(value) : value}</span><span class="hsub">${sub}</span></div>`;
+  html`<div class="hcell"><span class="hlabel">${label}</span><span class="hval">${typeof value === "string" ? roll(value, label) : value}</span><span class="hsub">${sub}</span></div>`;
 
 export function house(ctx: Ctx, rooms: Room[]): TemplateResult | typeof nothing {
   const o = ctx.opts, cells: TemplateResult[] = [];
@@ -47,7 +47,7 @@ export function house(ctx: Ctx, rooms: Room[]): TemplateResult | typeof nothing 
   }
   if (rooms.length) {
     const heating = rooms.filter((r) => ctx.hass.states[r.climate]?.attributes.hvac_action === "heating").length;
-    cells.push(cell("Grzeje teraz", html`${heating}<span class="u"> z ${rooms.length}</span>`,
+    cells.push(cell("Grzeje teraz", html`${roll(String(heating), "Grzeje teraz")}<span class="u"> z ${rooms.length}</span>`,
       html`<span class="dot ${heating ? "heat" : "ok"}"></span>${heating ? "pokoje dogrzewają się" : "wszystkie pokoje ciepłe"}`));
     const open = rooms.filter((r) => windowOpen(ctx.hass, r));
     cells.push(cell("Okna i drzwi", open.length ? `${open.length} ${odmiana(open.length, "otwarte", "otwarte", "otwartych")}` : "zamknięte",
@@ -70,7 +70,7 @@ export function house(ctx: Ctx, rooms: Room[]): TemplateResult | typeof nothing 
   if (o.dhw_temperature) {
     const target = num(st(ctx, o.dhw_target));
     const dhw = o.boiler_dhw_demand && st(ctx, o.boiler_dhw_demand) === "on";
-    cells.push(cell("Ciepła woda", html`${f1(num(st(ctx, o.dhw_temperature)))}<span class="u">°C</span>`,
+    cells.push(cell("Ciepła woda", html`${roll(f1(num(st(ctx, o.dhw_temperature))), "Ciepła woda")}<span class="u">°C</span>`,
       `zasobnik${target !== null ? ` · cel ${f1(target)} °C` : ""}${dhw ? " · dogrzewanie" : ""}`));
   }
   const devs = rooms.flatMap((r) => devices(ctx, r));

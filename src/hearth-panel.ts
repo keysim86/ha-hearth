@@ -15,7 +15,7 @@ import { styles } from "./styles";
 import { gearIcon, menuIcon } from "./svg";
 import type { Hass, HealthProfile, Look, Me, Options, PanelInfo, Role, Route, Style, Tab } from "./types";
 import type { Actions, CouponKind, CouponView, Ask, Ctx } from "./views/common";
-import { devices } from "./views/common";
+import { devices, motionOn } from "./views/common";
 import { detail } from "./views/detail";
 import { dial } from "./views/dials";
 import { house } from "./views/house";
@@ -81,6 +81,8 @@ const ACCENT_KEY = "hearth.accent";
 const LOOK_KEY = "hearth.look";
 const FX_KEY = "hearth.fx";
 const noop = () => {};
+// Karty, które wjeżdżają przy zmianie strony (Neon z efektami).
+const ENTER_CARDS = ".lh, .attn, .house, .shop, .outdoor > *, .grid > *, .cards > *, .cams > *, .sec > .ocell, .hpeople > *";
 const LOOKS: Look[] = ["classic", "neon"];
 const FXS = ["on", "off"] as const;
 type Fx = (typeof FXS)[number];
@@ -391,7 +393,28 @@ export class HearthPanel extends LitElement {
     this.toggleAttribute("fx", this.look === "neon" && this.fx);
   }
 
+  /** Strona, której karty już wjechały (zakładka/strona). */
+  private entered = "";
+
+  /** Karty wjeżdżają kolejno, raz na zmianę strony. WAAPI zamiast klasy w CSS: karty tworzone później (otwarcie pokoju,
+   *  nowe dane) nie wjeżdżają, a włączenie efektów niczego nie odgrywa hurtem. */
+  private enterCards() {
+    const view = `${this.tab}/${this.page ?? ""}`;
+    if (!this.hass || view === this.entered) return;
+    const all = [...(this.renderRoot.querySelector(".col")?.querySelectorAll<HTMLElement>(ENTER_CARDS) ?? [])];
+    const cards = all.filter((c) => !c.closest(".sheet") && !all.some((o) => o !== c && o.contains(c)));
+    this.entered = cards.length ? view : ""; // bez kart (np. ramka Asystenta) — następna strona z kartami wjedzie
+    if (!motionOn(this)) return;
+    cards.forEach((card, i) => {
+      // Rysunek domu tylko się rozjaśnia — jest duży i przewija się w bok.
+      const from = card.classList.contains("lh") ? { opacity: 0 } : { opacity: 0, translate: "0 8px" };
+      card.animate([from, { opacity: 1, translate: "0 0" }],
+        { duration: 260, delay: Math.min(i, 5) * 40, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "backwards" });
+    });
+  }
+
   protected updated(changed: PropertyValues<this>) {
+    this.enterCards();
     // Arkusz pokoju na telefonie: fokus do środka (Escape zamyka).
     if ((changed as Map<string, unknown>).has("open") && this.open && this.narrow)
       this.renderRoot.querySelector<HTMLElement>(".sheet")?.focus();

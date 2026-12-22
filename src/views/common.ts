@@ -1,7 +1,7 @@
 // Wspólne kawałki widoków: kontekst, stan pokoju, urządzenia, oś dnia.
 
 import { html, nothing, type TemplateResult } from "lit";
-import { keyed } from "lit/directives/keyed.js";
+import { Directive, directive, type ElementPart } from "lit/directive.js";
 import { clock, duration, f1, num } from "../format";
 import { HistoryStore, sumPeriods } from "../history";
 import type { StatsStore } from "../data/stats";
@@ -130,8 +130,32 @@ export interface Ctx {
   mePerson?: string;
 }
 
-/** Liczba „przewijana” przy zmianie: nowa wartość = nowy element z animacją wejścia (tylko z efektami Neon). */
-export const roll = (v: string) => keyed(v, html`<span class="roll">${v}</span>`);
+/** Czy grać mikroanimacje: efekty Neonu włączone na tym urządzeniu i bez systemowego „ogranicz ruch”. */
+export const motionOn = (panel: Element | null | undefined): boolean =>
+  Boolean(panel?.hasAttribute("fx")) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Pamięta ostatnią wartość elementu: rusza tylko przy faktycznej zmianie — nie przy wejściu na stronę ani po włączeniu
+// efektów. „key” (np. nazwa komórki) chroni przed ruchem, gdy w tym miejscu zaczęło być pokazywane co innego.
+class RollOnChange extends Directive {
+  private key?: string;
+  private value?: string;
+  render(_key: string, _value: string) {
+    return nothing;
+  }
+  override update(part: ElementPart, [key, value]: [string, string]) {
+    const changed = this.key === key && this.value !== value;
+    this.key = key;
+    this.value = value;
+    if (changed && motionOn((part.element.getRootNode() as ShadowRoot).host))
+      part.element.animate([{ translate: "0 .45em", opacity: 0 }, { translate: "0 0", opacity: 1 }],
+        { duration: 260, easing: "cubic-bezier(.23, 1, .32, 1)" });
+    return nothing;
+  }
+}
+const rollOnChange = directive(RollOnChange);
+
+/** Liczba „przewijana” przy zmianie wartości (tylko z efektami Neon). */
+export const roll = (v: string, key = "") => html`<span class="roll" ${rollOnChange(key, v)}>${v}</span>`;
 
 /** Profil Dziecko (opcja „Dzieci” w integracji). */
 export const isChild = (ctx: Ctx) => ctx.role === "child";
