@@ -1,7 +1,7 @@
 // Pasek stanu domu: kocioł, ile pokoi grzeje, okna, tryb domu, ciepła woda, wentylacja i osuszanie.
 
 import { html, nothing, type TemplateResult } from "lit";
-import { f1, num } from "../format";
+import { f1, num, odmiana } from "../format";
 import { hasProfiles, nightWindow, profileValue, windowOpen, type Room } from "../model";
 import { devices, nightNow, roll, st, type Ctx } from "./common";
 
@@ -50,7 +50,7 @@ export function house(ctx: Ctx, rooms: Room[]): TemplateResult | typeof nothing 
     cells.push(cell("Grzeje teraz", html`${heating}<span class="u"> z ${rooms.length}</span>`,
       html`<span class="dot ${heating ? "heat" : "ok"}"></span>${heating ? "pokoje dogrzewają się" : "wszystkie pokoje ciepłe"}`));
     const open = rooms.filter((r) => windowOpen(ctx.hass, r));
-    cells.push(cell("Okna i drzwi", open.length ? `${open.length} otwarte` : "zamknięte",
+    cells.push(cell("Okna i drzwi", open.length ? `${open.length} ${odmiana(open.length, "otwarte", "otwarte", "otwartych")}` : "zamknięte",
       html`<span class="dot ${open.length ? "warn" : "ok"}"></span>${open.length ? open.map((r) => r.name).join(", ") : "grzanie bez przerw"}`));
   }
   const withProfiles = rooms.find(hasProfiles);
@@ -80,8 +80,8 @@ export function house(ctx: Ctx, rooms: Room[]): TemplateResult | typeof nothing 
     const enabled = dehum.filter((d) => st(ctx, d.entity) === "on").length;
     const tariff = o.tariff ? st(ctx, o.tariff) : undefined;
     const sub = [tariff ? `taryfa ${tariff.toLowerCase()}` : "", dehum.length ? `osuszacze ${enabled ? "włączone" : "wyłączone"}` : ""].filter(Boolean).join(", ");
-    cells.push(cell("Wentylacja i osuszanie", working ? `${working} pracuje` : "czuwa",
-      html`<span class="dot ${enabled || !dehum.length ? "ok" : "warn"}"></span>${sub || `${devs.length} urządzeń`}`));
+    cells.push(cell("Wentylacja i osuszanie", working ? `${working} ${odmiana(working, "pracuje", "pracują", "pracuje")}` : "czuwa",
+      html`<span class="dot ${enabled || !dehum.length ? "ok" : "warn"}"></span>${sub || `${devs.length} ${odmiana(devs.length, "urządzenie", "urządzenia", "urządzeń")}`}`));
   }
   return cells.length ? html`<section class="house" aria-label="Stan domu">${cells}</section>` : nothing;
 }

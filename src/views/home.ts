@@ -4,7 +4,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { stem, wasteEvents } from "../data/waste";
 import { septicBox } from "./septic";
 import { forecast, wmo } from "../data/weather";
-import { f1, num, round, zl } from "../format";
+import { f1, num, odmiana, round, zl } from "../format";
 import { doorIcon, gateIcon, icon, mailIcon, steps as stepsIcon, weatherIcon } from "../svg";
 import { areaOf } from "../model";
 import { code128, ean13, pdf417, qr } from "../barcode";
@@ -408,7 +408,7 @@ function payback(ctx: Ctx): TemplateResult[] {
       ${dost !== null && ocz !== null
         ? html`<div class="pbsplit"><span><b>${round(dost)}</b> do wykorzystania</span><span><b>${round(ocz)}</b> ${odmiana(ocz, "oczekuje", "oczekują", "oczekuje")}</span></div>`
         : nothing}
-      <div class="pbinfo">${akt !== null ? `${round(akt)} aktywnych kuponów` : "kupony: brak danych"}${doAkt ? ` · ${round(doAkt)} do aktywacji` : ""}${kiedy && Date.parse(kiedy) ? ` · sprawdzone ${since(kiedy)} temu` : ""}</div>
+      <div class="pbinfo">${akt !== null ? `${round(akt)} ${odmiana(akt, "aktywny kupon", "aktywne kupony", "aktywnych kuponów")}` : "kupony: brak danych"}${doAkt ? ` · ${round(doAkt)} do aktywacji` : ""}${kiedy && Date.parse(kiedy) ? ` · sprawdzone ${since(kiedy)} temu` : ""}</div>
       ${opis ? html`<div class="pbstan">${opis}</div>` : nothing}
       <div class="pbacts">
         ${cardButton(ctx, "payback", k)}
@@ -550,12 +550,6 @@ const LIDL_STATE: Record<string, [string, boolean]> = {
   nie_wszystkie: ["nie wszystkie kupony udało się aktywować", true],
   blad: ["błąd ostatniego przebiegu", true],
 };
-
-/** Odmiana po liczbie: 1 kupon, 2–4 (22–24…) kupony, 5–21 kuponów. */
-export function odmiana(n: number, jeden: string, kilka: string, wiele: string): string {
-  const d = n % 10, s = n % 100;
-  return n === 1 ? jeden : d >= 2 && d <= 4 && (s < 12 || s > 14) ? kilka : wiele;
-}
 
 const dm = (t: number) => `${new Date(t).getDate()}.${String(new Date(t).getMonth() + 1).padStart(2, "0")}`;
 

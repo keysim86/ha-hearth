@@ -45,3 +45,9 @@ export const duration = (ms: number): string => {
   if (h < 48) return `${h} h${m % 60 ? ` ${m % 60} min` : ""}`;
   return `${Math.floor(h / 24)} dni${h % 24 ? ` ${h % 24} h` : ""}`;
 };
+
+/** Odmiana po liczbie: 1 kupon, 2–4 (22–24…) kupony, 5–21 kuponów. */
+export function odmiana(n: number, jeden: string, kilka: string, wiele: string): string {
+  const d = n % 10, s = n % 100;
+  return n === 1 ? jeden : d >= 2 && d <= 4 && (s < 12 || s > 14) ? kilka : wiele;
+}

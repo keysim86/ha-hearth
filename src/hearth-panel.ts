@@ -80,6 +80,7 @@ const STYLE_KEY = "hearth.style";
 const ACCENT_KEY = "hearth.accent";
 const LOOK_KEY = "hearth.look";
 const FX_KEY = "hearth.fx";
+const noop = () => {};
 const LOOKS: Look[] = ["classic", "neon"];
 const FXS = ["on", "off"] as const;
 type Fx = (typeof FXS)[number];
@@ -330,6 +331,8 @@ export class HearthPanel extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    // Safari na iOS stosuje :active (reakcję na dotyk) tylko, gdy ktoś nasłuchuje dotyku.
+    this.addEventListener("touchstart", noop, { passive: true });
     if (!announced) {
       announced = true;
       // Wersja z manifest.json (przychodzi w konfiguracji panelu) — jak baner w naszych kartach.

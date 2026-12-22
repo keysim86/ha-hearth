@@ -11,6 +11,7 @@
 // sprzed tej wersji) — jak dawniej pamięć urządzenia (ctx.ui.attn).
 
 import { html, nothing, svg, type TemplateResult } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import { windowOpen, type Room } from "../model";
 import { mailIcon } from "../svg";
 import { activeAlerts } from "./alerts";
@@ -170,6 +171,14 @@ function hide(ctx: Ctx, items: Item[], key: string, until: number) {
   ctx.actions.setUi("attn", JSON.stringify(next));
 }
 
+/** „Cofnij”: sprawa wraca na listę (we wspólnym stanie domu albo w pamięci urządzenia). */
+function unhide(ctx: Ctx, key: string) {
+  if (ctx.attn) return ctx.actions.attnForget([key]);
+  const next = { ...hidden(ctx) };
+  delete next[key];
+  ctx.actions.setUi("attn", JSON.stringify(next));
+}
+
 function tomorrow6(): number {
   const d = new Date();
   d.setDate(d.getDate() + (d.getHours() < 6 ? 0 : 1));
@@ -177,32 +186,56 @@ function tomorrow6(): number {
   return d.getTime();
 }
 
-/** Przesunięcie palcem: w prawo = zrobione, w lewo = jutro (próg 90 px); przyciski w wierszu nie zaczynają gestu. */
+// Gest trzymany przy wierszu, nie w domknięciu: HA przysyła stany co chwilę, a każde przerysowanie tworzy nowe
+// funkcje obsługi. Razem z gestem zapamiętane są akcje tej sprawy, której dotknięto.
+interface Drag { pointer: number; x0: number; dx: number; done: () => void; later: () => void }
+const drags = new WeakMap<HTMLElement, Drag>();
+const SWIPE_PX = 90;
+
+/** Przesunięcie palcem: w prawo = zrobione, w lewo = jutro (próg 90 px); przyciski w wierszu nie zaczynają gestu.
+ *  Gest przerwany przez przeglądarkę albo system niczego nie zatwierdza — karta tylko wraca na miejsce. */
 function swipe(done: () => void, later: () => void) {
-  let x0: number | null = null, dx = 0;
   const row = (e: Event) => e.currentTarget as HTMLElement;
+  const drag = (e: PointerEvent) => {
+    const d = drags.get(row(e));
+    return d?.pointer === e.pointerId ? d : undefined;
+  };
+  const rest = (el: HTMLElement) => {
+    drags.delete(el);
+    el.classList.remove("go-done", "go-later");
+    el.style.transition = ""; // najpierw przejście, potem pozycja — karta wraca płynnie
+    el.style.transform = "";
+  };
   return {
     down: (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest("button")) return;
-      x0 = e.clientX; dx = 0;
-      row(e).setPointerCapture(e.pointerId);
+      if (!e.isPrimary || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+      const el = row(e);
+      drags.set(el, { pointer: e.pointerId, x0: e.clientX, dx: 0, done, later });
+      el.setPointerCapture(e.pointerId);
+      el.style.transition = "none"; // w trakcie ciągnięcia karta idzie dokładnie za palcem
     },
     move: (e: PointerEvent) => {
-      if (x0 === null) return;
-      dx = e.clientX - x0;
+      const d = drag(e);
+      if (!d) return;
+      d.dx = e.clientX - d.x0;
       const el = row(e);
-      el.style.transform = `translateX(${dx}px)`;
-      el.classList.toggle("go-done", dx > 90);
-      el.classList.toggle("go-later", dx < -90);
+      el.style.transform = `translateX(${d.dx}px)`;
+      el.classList.toggle("go-done", d.dx > SWIPE_PX);
+      el.classList.toggle("go-later", d.dx < -SWIPE_PX);
     },
     up: (e: PointerEvent) => {
-      if (x0 === null) return;
-      const el = row(e);
-      el.style.transform = "";
-      el.classList.remove("go-done", "go-later");
-      x0 = null;
-      if (dx > 90) done();
-      else if (dx < -90) later();
+      const d = drag(e);
+      if (!d) return;
+      rest(row(e));
+      if (d.dx > SWIPE_PX) d.done();
+      else if (d.dx < -SWIPE_PX) d.later();
+    },
+    cancel: (e: PointerEvent) => {
+      if (drag(e)) rest(row(e));
+    },
+    // Przy dotyku przejęcie wskaźnika z dziecka wiersza też wysyła to zdarzenie — liczy się tylko utrata przez wiersz.
+    lost: (e: PointerEvent) => {
+      if (e.target === e.currentTarget && drag(e)) rest(row(e));
     },
   };
 }
@@ -217,15 +250,27 @@ export function attentionView(ctx: Ctx, rooms: Room[]): TemplateResult {
   if (lastCount > 0 && items.length === 0) clearedAt = now;
   lastCount = items.length;
   const spark = now - clearedAt < 1500;
+  // Klucze wierszy dla repeat: ta sama paczka z dwóch kont dałaby dwa razy ten sam klucz.
+  const nth = new Map<string, number>();
+  const rowKeys = items.map((i) => {
+    const n = (nth.get(i.key) ?? 0) + 1;
+    nth.set(i.key, n);
+    return `${i.key}#${n}`;
+  });
   return html`<section class="attn" aria-labelledby="attn-h">
     <div class="attn-h"><h2 id="attn-h">Wymaga uwagi</h2>${items.length ? html`<span class="n">${roll(String(items.length))}</span>` : nothing}
       ${items.length ? html`<span class="hint">przesuń: ← jutro · zrobione →</span>` : nothing}</div>
     ${items.length
-      ? items.map((i) => {
-          const done = () => hide(ctx, all, i.key, NEVER);
-          const later = () => hide(ctx, all, i.key, tomorrow6());
+      ? repeat(items, (_, n) => rowKeys[n], (i) => {
+          const act = (until: number, what: string) => {
+            hide(ctx, all, i.key, until);
+            ctx.actions.toast(`${what}: ${i.title}`, { label: "Cofnij", run: () => unhide(ctx, i.key) });
+          };
+          const done = () => act(NEVER, "Zrobione");
+          const later = () => act(tomorrow6(), "Odłożone do jutra");
           const g = swipe(done, later);
-          return html`<div class="arow ${i.kind}" @pointerdown=${g.down} @pointermove=${g.move} @pointerup=${g.up} @pointercancel=${g.up}>
+          return html`<div class="arow ${i.kind}" @pointerdown=${g.down} @pointermove=${g.move} @pointerup=${g.up}
+            @pointercancel=${g.cancel} @lostpointercapture=${g.lost}>
             <span class="aico">${i.icon}</span>
             <div><b>${i.title}</b><small>${i.sub}</small></div>
             <div class="aact">

@@ -7,6 +7,19 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmieniono
+- **Reakcja na dotyk**: przyciski lekko się ściskają przy naciśnięciu, a karty i wiersze ciemnieją — widać, że dotknięcie
+  weszło, zanim HA potwierdzi zmianę.
+- **Przełączniki**: długa nazwa łamie się na dwie linie zamiast urywać po kilku literach.
+- **Wymaga uwagi — „Cofnij”**: po „zrobione” albo „jutro” (gest i przyciski) pojawia się dymek, który przywraca sprawę.
+
+### Naprawiono
+- **Wymaga uwagi — przesuwanie palcem**: karta idzie dokładnie za palcem; stany przysłane przez HA w trakcie gestu nie
+  zostawiają jej przesuniętej; gest przerwany przez przeglądarkę albo system niczego nie zatwierdza.
+- **Ciepło → Pierścienie na telefonie**: długa nazwa pokoju nie rozpycha strony poza ekran.
+- **Ciepło → Pokrętła na telefonie**: karta nie zostaje uniesiona po dotknięciu.
+- **Odmiana po liczbie**: „2 pracują”, „5 otwartych”, „2 aktywne kupony”.
+
 ## [0.33.0] - 2026-12-20
 
 ### Dodano

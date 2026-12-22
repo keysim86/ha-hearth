@@ -160,7 +160,7 @@ export const styles = css`
 .tag.pick.on:hover { border-color: var(--accent); }
 .tag button:focus-visible, .tag.pick:focus-visible, .fld select:focus-visible, .tsel select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg);
-  padding: 9px 14px; border-radius: 8px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+  padding: 9px 14px; border-radius: 8px; font-size: 14px; box-shadow: var(--shadow); width: max-content; max-width: calc(100% - 32px); }
 @media (max-width: 420px) { .wrap { padding-inline: 16px; } .tbig { font-size: 40px; } .gauge { width: 96px; height: 62px; } }
 
 /* na zewnątrz */
@@ -286,8 +286,10 @@ dialog.set::backdrop { background: rgba(10, 14, 18, .45); }
 .pill.on { color: var(--fg); font-weight: 700; }
 .dial .timeline { padding: 2px 6px 0; }
 .dial .tbar { background: var(--glass); height: 6px; }
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .dial:hover { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: no-preference) {
   .dial.heating::before { content: ""; position: absolute; inset: -40%; z-index: -1; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ember) 35%, transparent), transparent 55%); animation: breathe 3.2s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: .9; transform: scale(1.04); } }
 }
@@ -784,7 +786,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; paddi
 .sw.on.d-switch .swico { color: var(--ember); background: var(--ember-soft); }
 .sw.on.d-fan .swico { color: var(--air); background: var(--air-soft); }
 .swtxt { display: grid; min-width: 0; }
-.swtxt b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swtxt b { font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .swtxt small { font-size: 11px; color: var(--muted); }
 
 /* kamery */
@@ -1053,7 +1055,7 @@ form.ocell .orow { margin-top: 6px; }
 .nroom { display: grid; gap: 8px; align-content: start; padding: 12px 12px 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .nroom.sel { border-color: var(--accent); }
 .nroom.heating { box-shadow: var(--shadow), inset 0 -46px 50px -42px color-mix(in srgb, var(--ember) 55%, transparent); }
-.nr-open { all: unset; cursor: pointer; display: grid; gap: 2px; justify-items: center; border-radius: 12px; }
+.nr-open { all: unset; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; justify-items: center; border-radius: 12px; }
 .nr-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .nr-top { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 6px; min-height: 26px; }
 .nr-top b { font-family: var(--f-num); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1086,7 +1088,7 @@ form.ocell .orow { margin-top: 6px; }
 :host([narrow]) .grid.nring { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 :host([narrow]) .nr-ctl { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 4px; }
 :host([narrow]) .nr-top { flex-direction: column; align-items: center; gap: 4px; }
-:host([narrow]) .nr-top b { max-width: 100%; }
+:host([narrow]) .nr-top b { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 :host([narrow]) .nroom { padding: 10px 8px 8px; }
 
 /* ——— Strefy taryfy (Zużycie → Prąd) ——— */
@@ -1204,4 +1206,16 @@ dialog.more::backdrop { background: rgba(10, 14, 18, .45); }
 @keyframes lh-shimmer { from { opacity: .25; } to { opacity: .85; } }
 @keyframes lh-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { :host([fx]) .lh * { animation: none !important; } }
+
+/* Wciśnięcie: odpowiedź na dotyk od razu, zanim HA potwierdzi zmianę. Małe kontrolki lekko się ściskają, szerokie
+   (karty, wiersze) tylko ciemnieją — uciekająca spod palca krawędź gubiłaby klik. Przyciski „przytrzymaj” mają własny
+   pasek postępu (ściśnięcie mogłoby zsunąć je spod wskaźnika i przerwać przytrzymanie). */
+:where(button, .tabs a, .secs a, .secbar a, a.gear) { transition: scale .12s cubic-bezier(.23, 1, .32, 1); }
+:is(button, .tabs a, .secs a, .secbar a, a.gear):not(:disabled, .holdable, .room, .lrow, .alert, .person, .box2, .cam, .wday, .mtile, .dial-open, .nr-open):active { scale: .96; }
+:is(.room, .lrow, .alert, .person, .box2, .wday, .mtile, .dial-open, .nr-open):active:not(:disabled) {
+  background-image: linear-gradient(color-mix(in srgb, var(--fg) 8%, transparent), color-mix(in srgb, var(--fg) 8%, transparent)); }
+.cam:active { filter: brightness(.9); }
+@media (prefers-reduced-motion: reduce) {
+  :is(button, .tabs a, .secs a, .secbar a, a.gear):not(:disabled, .holdable):active { scale: none; opacity: .75; }
+}
 `;
