@@ -1,4 +1,7 @@
 # Wymaga Pythona 3.14 — tylko dla niego PyPI ma aktualny pytest-homeassistant-custom-component.
+# Dwie ostatnie wersje podnosić razem: wtyczka przynosi konkretne HA (0.13.375 → 2026.10.4), a habluetooth musi być
+# tym, którego to HA wymaga — bez przypięcia instaluje się nowszy (bez recover_adapter) i padają wszystkie testy.
 pytest
 pytest-asyncio
-pytest-homeassistant-custom-component
+pytest-homeassistant-custom-component==0.13.375
+habluetooth==7.1.2
