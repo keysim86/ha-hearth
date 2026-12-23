@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-23
+
 ### Dodano
 - **Arkusz pokoju na telefonie — zamykanie gestem**: przeciągnięcie w dół za uchwyt u góry (albo za nazwę pokoju)
   zamyka arkusz, a krótkie pociągnięcie wraca na miejsce. Uchwyt zostaje u góry także po przewinięciu.
