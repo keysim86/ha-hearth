@@ -327,10 +327,15 @@ details.phases[open] > summary { margin-bottom: 8px; }
 .rgrp small { text-transform: none; letter-spacing: 0; color: var(--faint); font-weight: 400; margin-left: 4px; }
 .sheet-bg { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .5); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; outline: none;
-  background: var(--bg); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .4); padding: 6px 10px calc(14px + env(safe-area-inset-bottom, 0px)); }
-:host([neon]) .sheet { background: #070b1a; border-top: 1px solid var(--line); }
-.sheet-grip { display: block; width: 44px; height: 5px; border-radius: 4px; background: var(--line); margin: 4px auto 8px; }
+  /* drugi cień to przedłużenie tła pod arkuszem — widać je przy lekkim pociągnięciu w górę */
+  --sheet-bg: var(--bg); background: var(--sheet-bg); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .4), 0 40px 0 var(--sheet-bg);
+  padding: 0 10px calc(14px + env(safe-area-inset-bottom, 0px)); }
+:host([neon]) .sheet { --sheet-bg: #070b1a; border-top: 1px solid var(--line); }
+/* Uchwyt: cały pasek u góry (zostaje przy przewijaniu); przeciągnięcie w dół zamyka arkusz. */
+.sheet-top { position: sticky; top: 0; z-index: 1; height: 32px; margin: 0 -10px; display: grid; place-items: center; background: var(--sheet-bg); touch-action: none; cursor: grab; }
+.sheet-grip { width: 44px; height: 5px; border-radius: 4px; background: var(--line); }
 .sheet .detail { margin: 0; }
+.sheet .dhead { touch-action: none; }
 @media (prefers-reduced-motion: no-preference) { .sheet { animation: sheet-up .22s ease-out; } }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 .nr-warn { font-size: 12.5px; line-height: 1.35; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); border-radius: 8px; padding: 6px 8px; }
@@ -1186,6 +1191,13 @@ dialog.more::backdrop { background: rgba(10, 14, 18, .45); }
 :host([narrow]) .arow { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
 :host([narrow]) .aico { width: 36px; height: 36px; }
 :host([narrow]) .aact { grid-column: 2; justify-content: flex-start; }
+
+/* „Pełne”: bez rozmycia szkła — nad ruchomym niebem przeglądarka liczy je od nowa w każdej klatce i to był
+   największy koszt efektów. Powierzchnie, które bez rozmycia prześwitywały, są bardziej kryjące. */
+:host([neon][fx]) :is(.room, .attn, .secbar, .dial .chip, .dial-ctl button, dialog.set, dialog.more) { backdrop-filter: none; }
+/* background-color, nie skrót: skrót kasowałby przyciemnienie przy dotknięciu (to background-image). */
+:host([neon][fx]) .room { background-color: var(--surface); }
+:host([neon][fx]) .secbar { background-color: rgba(9, 13, 28, .95); }
 
 /* ——— Żywy dom (Neon, zakładka Dom) ——— */
 .lh { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; margin: -6px -4px 0; }

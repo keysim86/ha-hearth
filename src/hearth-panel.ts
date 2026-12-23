@@ -335,6 +335,9 @@ export class HearthPanel extends LitElement {
     super.connectedCallback();
     // Safari na iOS stosuje :active (reakcję na dotyk) tylko, gdy ktoś nasłuchuje dotyku.
     this.addEventListener("touchstart", noop, { passive: true });
+    window.addEventListener("popstate", this.onPop);
+    // Odświeżenie strony z otwartym arkuszem: wpis w historii został, więc arkusz też wraca.
+    if (history.state?.hearthSheet) this.open = history.state.hearthSheet;
     if (!announced) {
       announced = true;
       // Wersja z manifest.json (przychodzi w konfiguracji panelu) — jak baner w naszych kartach.
@@ -361,6 +364,9 @@ export class HearthPanel extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    window.removeEventListener("popstate", this.onPop);
+    this.sheetShown = this.sheetLeaving = false;
+    this.sheetDrag = null;
     this.ebusd.disconnect();
     this.attn.disconnect();
     window.clearInterval(this.tick);
@@ -413,11 +419,102 @@ export class HearthPanel extends LitElement {
     });
   }
 
+  // ——— Arkusz pokoju (telefon): własny wpis w historii („Wstecz” zamyka arkusz) i przeciąganie w dół ———
+
+  /** Czy arkusz był na ekranie po ostatnim rysowaniu. */
+  private sheetShown = false;
+  /** Trwa zamykanie przez history.back() — drugie puknięcie nie może cofnąć jeszcze dalej. */
+  private sheetLeaving = false;
+  /** Przeciąganie poza stanem Lit: nowe dane z HA w trakcie gestu go nie przerywają. */
+  private sheetDrag: { id: number; y0: number; t0: number; dy: number } | null = null;
+
+  /** Arkusz właśnie się pojawił: fokus do środka (Escape zamyka) i wpis w historii. Sprawdzany po każdym rysowaniu,
+   *  bo po openRoom() arkusz jest dopiero, gdy HA poda nową trasę. */
+  private syncSheet() {
+    const sheet = this.renderRoot.querySelector<HTMLElement>(".sheet");
+    const appeared = Boolean(sheet) && !this.sheetShown;
+    this.sheetShown = Boolean(sheet);
+    if (!appeared) return;
+    this.sheetDrag = null; // gest przerwany zniknięciem arkusza (Escape, „Wstecz”) nie blokuje następnych
+    sheet!.focus();
+    if (!history.state?.hearthSheet) history.pushState({ hearthSheet: this.open }, "");
+  }
+
+  private readonly onPop = () => {
+    if (history.state?.dialog) return; // krok wewnątrz okna HA — arkusz pod nim zostaje
+    const room = history.state?.hearthSheet as string | undefined;
+    // Zamknięcie okna HA otwartego nad arkuszem też cofa historię — wtedy wracamy na wpis arkusza i on zostaje.
+    if (room) {
+      if (this.narrow && !this.open) this.open = room;
+    } else if (this.narrow || this.sheetLeaving) this.open = null;
+    this.sheetLeaving = false;
+  };
+
+  /** Jedno zamknięcie pokoju (przycisk, tło, Escape, przeciągnięcie) — zdejmuje też wpis arkusza z historii. */
+  private closeRoom() {
+    if (this.sheetLeaving) return;
+    if (history.state?.hearthSheet) {
+      this.sheetLeaving = true;
+      history.back();
+    } else this.open = null;
+  }
+
+  private sheetDown(e: PointerEvent) {
+    const sheet = e.currentTarget as HTMLElement;
+    const target = e.target as Element;
+    // Uchwyt i nagłówek z nazwą pokoju (z nagłówka arkusz i tak się nie przewija — touch-action: none).
+    const handle = target.closest(".sheet-top, .dhead");
+    if (this.sheetDrag || this.sheetLeaving || !e.isPrimary || e.button !== 0 || !handle || target.closest("button, a, input, select")) return;
+    sheet.setPointerCapture(e.pointerId);
+    this.sheetDrag = { id: e.pointerId, y0: e.clientY, t0: e.timeStamp, dy: 0 };
+    this.sheetEase(sheet, false);
+  }
+
+  private sheetMove(e: PointerEvent) {
+    const d = this.sheetDrag;
+    if (d?.id !== e.pointerId) return;
+    const raw = e.clientY - d.y0;
+    d.dy = raw > 0 ? raw : -Math.sqrt(-raw); // w górę arkusz stawia coraz większy opór
+    this.sheetAt(e.currentTarget as HTMLElement, d.dy);
+  }
+
+  /** Koniec gestu: daleko (ćwierć wysokości) albo szybkie machnięcie w dół zamyka, reszta wraca na miejsce. */
+  private sheetUp(e: PointerEvent) {
+    const sheet = e.currentTarget as HTMLElement;
+    const d = this.sheetDrag;
+    // Przechwycenie wskaźnika zabiera je najpierw dziecku — to „utracone” nie kończy gestu.
+    if (d?.id !== e.pointerId || (e.type === "lostpointercapture" && e.target !== sheet)) return;
+    this.sheetDrag = null;
+    const flick = d.dy > 24 && d.dy / Math.max(e.timeStamp - d.t0, 1) > 0.4; // px na milisekundę
+    if (e.type !== "pointerup" || !(flick || d.dy > sheet.offsetHeight / 4)) {
+      this.sheetEase(sheet, true);
+      this.sheetAt(sheet, 0);
+    } else if (matchMedia("(prefers-reduced-motion: reduce)").matches) this.closeRoom();
+    else {
+      const out = { duration: 200, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "forwards" as const };
+      this.renderRoot.querySelector(".sheet-bg")?.animate([{ opacity: 0 }], out);
+      sheet.animate([{ translate: "0 100%" }], out).finished.then(() => this.closeRoom(), () => {});
+    }
+  }
+
+  /** Przesunięcie przez `translate`, nie `transform` — ten drugi nadpisuje animacja wejścia arkusza. */
+  private sheetAt(sheet: HTMLElement, dy: number) {
+    sheet.style.translate = dy ? `0 ${dy}px` : "";
+    const bg = this.renderRoot.querySelector<HTMLElement>(".sheet-bg");
+    if (bg) bg.style.opacity = dy > 0 ? String(1 - Math.min(dy / sheet.offsetHeight, 1)) : "";
+  }
+
+  /** Płynny powrót po puszczeniu; w trakcie ciągnięcia arkusz idzie za palcem bez opóźnienia. */
+  private sheetEase(sheet: HTMLElement, on: boolean) {
+    const ease = on && !matchMedia("(prefers-reduced-motion: reduce)").matches ? ".25s cubic-bezier(.32, .72, 0, 1)" : "";
+    sheet.style.transition = ease && `translate ${ease}`;
+    const bg = this.renderRoot.querySelector<HTMLElement>(".sheet-bg");
+    if (bg) bg.style.transition = ease && `opacity ${ease}`;
+  }
+
   protected updated(changed: PropertyValues<this>) {
     this.enterCards();
-    // Arkusz pokoju na telefonie: fokus do środka (Escape zamyka).
-    if ((changed as Map<string, unknown>).has("open") && this.open && this.narrow)
-      this.renderRoot.querySelector<HTMLElement>(".sheet")?.focus();
+    this.syncSheet();
     // Rola, Asystent i osoby Zdrowia — po wczytaniu i po każdej nowej konfiguracji panelu (np. zmiana opcji).
     if (this.hass && this.panel && this.meFor !== this.panel) {
       this.meFor = this.panel;
@@ -556,7 +653,8 @@ export class HearthPanel extends LitElement {
 
   private actions: Actions = {
     toggleRoom: (areaId) => {
-      this.open = this.open === areaId ? null : areaId;
+      if (this.open === areaId) this.closeRoom();
+      else this.open = areaId;
     },
     openRoom: (areaId) => {
       // Dziecko: tylko swój pokój („Mój pokój” i tak pokazuje wyłącznie jego obszary).
@@ -1227,7 +1325,9 @@ export class HearthPanel extends LitElement {
         ${openRoom
           ? html`<div class="sheet-bg" @click=${() => ctx.actions.toggleRoom(openRoom.areaId)}></div>
               <div class="sheet" role="dialog" aria-modal="true" aria-label="Ustawienia: ${openRoom.name}" tabindex="-1"
-                @keydown=${(e: KeyboardEvent) => e.key === "Escape" && ctx.actions.toggleRoom(openRoom.areaId)}><span class="sheet-grip" aria-hidden="true"></span>${detail(ctx, openRoom)}</div>`
+                @keydown=${(e: KeyboardEvent) => e.key === "Escape" && ctx.actions.toggleRoom(openRoom.areaId)}
+                @pointerdown=${this.sheetDown} @pointermove=${this.sheetMove} @pointerup=${this.sheetUp}
+                @pointercancel=${this.sheetUp} @lostpointercapture=${this.sheetUp}><div class="sheet-top" aria-hidden="true"><span class="sheet-grip"></span></div>${detail(ctx, openRoom)}</div>`
           : nothing}
     `;
   }

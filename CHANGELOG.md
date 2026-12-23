@@ -7,6 +7,19 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Arkusz pokoju na telefonie — zamykanie gestem**: przeciągnięcie w dół za uchwyt u góry (albo za nazwę pokoju)
+  zamyka arkusz, a krótkie pociągnięcie wraca na miejsce. Uchwyt zostaje u góry także po przewinięciu.
+
+### Zmieniono
+- **Efekty „Pełne” bez rozmycia szkła** (Neon): karty, dolny pasek i okna nie rozmywają już tła, za to mniej
+  prześwitują. Rozmycie nad ruchomym niebem było liczone od nowa w każdej klatce i kosztowało najwięcej ze wszystkich
+  efektów. „Spokojnie” i wygląd klasyczny bez zmian.
+
+### Naprawiono
+- **„Wstecz” przy otwartym arkuszu pokoju** (gest i przycisk telefonu, przeglądarka) zamyka arkusz, zamiast
+  przenosić na poprzednią stronę.
+
 ## [0.34.0] - 2026-12-23
 
 ### Dodano
@@ -18,7 +31,7 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 ### Zmieniono
 - **Przełączniki**: długa nazwa łamie się na dwie linie zamiast urywać po kilku literach.
 - **Efekty „Pełne” lżejsze** (Neon): deszcz i śnieg przesuwają gotowe warstwy zamiast przemalowywać ekran, pulsujące
-  znaczniki rozjaśniają warstwę pod spodem, a linia ciepła i rury w Żywym domu przemalowują się kilka razy rzadziej.
+  znaczniki rozjaśniają warstwę pod spodem, a linia prądu i rury w Żywym domu przemalowują się kilka razy rzadziej.
 
 ### Naprawiono
 - **Wymaga uwagi — przesuwanie palcem**: karta idzie dokładnie za palcem; stany przysłane przez HA w trakcie gestu nie
