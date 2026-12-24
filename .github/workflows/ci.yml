@@ -31,5 +31,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - run: pip install -r requirements_test.txt
+      # uv zamiast samego pip: instalacja od zera trwa kilkanaście sekund zamiast 2-4 minut.
+      - run: pip install uv && uv pip install --system -r requirements_test.txt
       - run: pytest -v
