@@ -106,7 +106,7 @@ Puste pole albo lista = panel wykrywa sam. Wpisujesz tylko wyjątki.
 | **Wygląd** | wygląd (Klasyczny albo Neon), styl kart, kolor wiodący (gotowy, kolor motywu HA albo `#rrggbb`), zakładki, nazwa i ikona w menu, tylko dla administratorów, użytkownicy bez dostępu, dzieci (profil Dziecko) | Klasyczny, wszystkie zakładki, kafelki, kolor Żar |
 | **Na zewnątrz** | temperatura, wilgotność, ciśnienie, światło, PM2,5, PM10, indeks powietrza i jego poziom | podpowiedź przy dodaniu integracji |
 | **Pasek domu** | obecność domowników, strefa taryfy | — |
-| **Zakładka Dom** | osoby, osoby prywatne (tylko właściciel HA), bramy, skrzynka pocztowa (+ bateria), kalendarz odpadów albo czujniki, przełączniki frakcji, pogoda (encja) | osoby z telefonem, rolety klasy brama/garaż/drzwi, kalendarz Waste Collection Schedule, pomocniki z „odpad/waste”, encje `sensor.payback_<konto>_*` (automat PAYBACK przez MQTT), encje `sensor.lidl_<konto>_*` (automat Lidl Plus przez MQTT), encje `sensor.biedronka_<konto>_*` (automat Moja Biedronka przez MQTT), encje `sensor.szambo_napelnienie` i `sensor.szambo_zamowiony_wywoz` (integracja Szambo), logotypy `image.<automat>_<konto>_logo`, listy `todo.*` integracji Bring!, Open-Meteo |
+| **Zakładka Dom** | osoby, osoby prywatne (tylko właściciel HA), bramy, skrzynka pocztowa (+ bateria), kalendarz odpadów albo czujniki, przełączniki frakcji, pogoda (encja) | osoby z telefonem, rolety klasy brama/garaż/drzwi, kalendarz Waste Collection Schedule, pomocniki z „odpad/waste”, encje `sensor.payback_<konto>_*` (automat PAYBACK przez MQTT), encje `sensor.lidl_<konto>_*` (automat Lidl Plus przez MQTT), encje `sensor.biedronka_<konto>_*` (automat Moja Biedronka przez MQTT), encje `sensor.szambo_napelnienie` i `sensor.szambo_zamowiony_wywoz` (integracja Szambo), pomocniki `input_boolean.<brama>_zostaw_otwarta`, logotypy `image.<automat>_<konto>_logo`, listy `todo.*` integracji Bring!, Open-Meteo |
 | **Zakładka Energia** | moc całkowita, moc i napięcie faz, odbiorniki | zużycie, koszty i odbiorniki z panelu Energia |
 | **Kocioł** | termostaty ogrzewania i CWU, stan albo płomień + zapotrzebowanie na CWU, zapłon, pompa, moc, wentylator, zasilanie (+ cel), powrót, ciśnienie, krzywa, zewnątrz (+ średnia), ciepła woda (+ cel), gaz, współczynnik konwersji gazu (kWh/m³), liczniki czasu pracy palnika (po jednym na obieg), nastawy (`number` / `select`) · ebusd: temat strefy do Quick Veto, tryb specjalny, koniec Veto | gaz z panelu Energia; kWh z m³ tylko ze współczynnikiem; bez tematu ebusd zwykła nastawa |
 | **Zakładka Liczniki** | encje liczników (grupowane według urządzeń) | woda i gaz z panelu Energia |
@@ -160,6 +160,14 @@ widzi tylko administrator.
 
 Stany encji HA są dostępne dla każdego zalogowanego konta (to zasada Home Assistanta), więc ukrycie w panelu daje
 porządek i dyskrecję, a nie ochronę danych przed właścicielem konta.
+
+### Brama bez automatycznego zamykania (opcjonalnie)
+
+Gdy bramę zamyka po czasie automatyzacja HA, dodaj pomocnik nazwany według rolety: dla `cover.brama_wjazdowa` to
+`input_boolean.brama_wjazdowa_zostaw_otwarta`. Kafelek bramy dostaje wtedy przycisk **Otwórz i zostaw otwartą**, a przy
+otwartej bramie **Nie zamykaj automatycznie** / **Przywróć automatyczne zamykanie**. Panel tylko przełącza pomocnik,
+resztę robią automatyzacje: zamykająca musi mieć warunek „pomocnik wyłączony”, a druga powinna wyłączać pomocnik po
+zamknięciu bramy (inaczej następne zwykłe otwarcie też nie zamknie się samo).
 
 ### Profile ogrzewania (opcjonalnie)
 
