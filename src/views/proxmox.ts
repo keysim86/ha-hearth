@@ -3,6 +3,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { duration, num, round } from "../format";
 import { askBar, cleanName, deviceEntities, valueText, type Ctx } from "./common";
+import { serverUpdates } from "./updates";
 
 interface Guest {
   device: string;
@@ -45,7 +46,7 @@ export function proxmoxView(ctx: Ctx): TemplateResult {
     devs.set(e.device_id, { device: e.device_id, name: cleanName(d?.name_by_user || d?.name || e.device_id), kind: d?.model ?? "", ents: deviceEntities(h, e.device_id) });
   }
   const all = [...devs.values()].filter((g) => !g.ents.some((e) => skip.has(e)));
-  if (!all.length) return html`<div class="empty">Brak danych z integracji Proxmox VE.</div>`;
+  if (!all.length) return html`${serverUpdates(ctx)}<div class="empty">Brak danych z integracji Proxmox VE.</div>`;
   const nodes = all.filter((g) => /node|węzeł/i.test(g.kind) || g.ents.some((e) => /^node_/.test(h.entities[e]?.translation_key ?? "")));
   const storage = all.filter((g) => /storage/i.test(g.kind));
   const guests = all.filter((g) => !nodes.includes(g) && !storage.includes(g)).sort((a, b) => a.name.localeCompare(b.name, "pl"));
@@ -126,6 +127,7 @@ export function proxmoxView(ctx: Ctx): TemplateResult {
 
   return html`${nodeCards.length ? html`<section class="sec"><div class="cards two">${nodeCards}
       ${stor.length ? html`<div class="ocell"><span class="hlabel">Magazyny</span>${stor}</div>` : nothing}</div></section>` : nothing}
+    ${serverUpdates(ctx)}
     <section class="sec"><h2>Maszyny i kontenery <small>${guests.filter(running).length} z ${guests.length} działa</small></h2>
       <div class="ocell list">${rows}</div></section>`;
 }

@@ -41,6 +41,8 @@ export interface Actions {
   moreInfo(entity: string): void;
   /** Dowolna usługa HA (bramy, termostaty kotła). */
   call(domain: string, service: string, data: Record<string, unknown>): void;
+  /** Otwarcie bramy bez automatycznego zamykania: najpierw pomocnik `keep`, potem brama (bez pomocnika nie otwiera). */
+  openGateKept(cover: string, keep: string): void;
   /** Suwak number / input_number z opóźnionym zapisem. */
   stepNumber(entity: string, delta: number): void;
   /** Nastawa dowolnego termostatu (climate / water_heater) z opóźnionym zapisem; ogrzewanie z ebusd — przez Veto. */

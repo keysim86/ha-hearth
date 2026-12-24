@@ -757,6 +757,12 @@ export class HearthPanel extends LitElement {
       const v = clamp(cur + delta, Math.max(30, num(a.min_humidity) ?? 0), Math.min(90, num(a.max_humidity) ?? 100));
       this.setPending(key, v, () => this.hass!.callService("humidifier", "set_humidity", { entity_id: entity, humidity: v }));
     },
+    openGateKept: (cover: string, keep: string) => {
+      const h = this.hass!;
+      h.callService("input_boolean", "turn_on", { entity_id: keep })
+        .then(() => h.callService("cover", "open_cover", { entity_id: cover }))
+        .catch((err) => this.toast(`Nie udało się: ${(err as Error)?.message ?? err}`));
+    },
     call: (domain: string, service: string, data: Record<string, unknown>) => {
       this.hass!.callService(domain, service, data).catch((err) => this.toast(`Nie udało się: ${(err as Error)?.message ?? err}`));
     },

@@ -101,6 +101,28 @@ export function gateIds(ctx: Ctx): string[] {
     : Object.keys(h.states).filter((e) => e.startsWith("cover.") && ["gate", "garage", "door"].includes(h.states[e].attributes.device_class) && !h.entities[e]?.hidden);
 }
 
+/** Pomocnik „zostaw otwartą” (input_boolean.<brama>_zostaw_otwarta): włączony wstrzymuje automatyczne zamykanie w HA. */
+function gateKeep(ctx: Ctx, cover: string): string | undefined {
+  const id = `input_boolean.${cover.slice("cover.".length)}_zostaw_otwarta`;
+  return ctx.hass.states[id] ? id : undefined;
+}
+
+/** Drugi wiersz kafelka: otwarcie bez automatycznego zamykania, a przy otwartej bramie wstrzymanie albo przywrócenie. */
+function gateKeepRow(ctx: Ctx, id: string, keep: string): TemplateResult | typeof nothing {
+  const state = st(ctx, id), name = entityName(ctx.hass, id);
+  if (!state || state === "unavailable" || state === "unknown") return nothing;
+  if (state === "closed") {
+    const label = "Otwórz i zostaw otwartą", run = () => ctx.actions.openGateKept(id, keep);
+    return html`<div class="gkeep">${gateHold(ctx)
+      ? holdButton(ctx, label, `${label}: ${name}`, run)
+      : html`<button class="btn" type="button" aria-label="${label}: ${name}" @click=${run}>${label}</button>`}</div>`;
+  }
+  const on = st(ctx, keep) === "on";
+  const label = on ? "Przywróć automatyczne zamykanie" : "Nie zamykaj automatycznie";
+  return html`<div class="gkeep"><button class="btn" type="button" aria-label="${label}: ${name}"
+    @click=${() => ctx.actions.call("input_boolean", on ? "turn_off" : "turn_on", { entity_id: keep })}>${label}</button></div>`;
+}
+
 function gates(ctx: Ctx): TemplateResult | typeof nothing {
   const h = ctx.hass;
   const ids = gateIds(ctx);
@@ -113,10 +135,13 @@ function gates(ctx: Ctx): TemplateResult | typeof nothing {
     const action = moving ? (canStop ? ["stop_cover", "Zatrzymaj"] : null) : open ? ["close_cover", "Zamknij"] : ["open_cover", "Otwórz"];
     const garage = c.attributes.device_class === "garage";
     const lights = gateLights(ctx, id, ids);
+    const keep = gateKeep(ctx, id);
+    const kept = keep && c.state !== "closed" && st(ctx, keep) === "on";
     return html`<div class="gate ${open ? "open" : ""} ${moving ? "moving" : ""}">
       <span class="gico">${garage ? gateIcon : doorIcon}</span>
       <span class="gtxt"><b>${entityName(h, id)}</b>
-        <small>${GATE_STATE[c.state] ?? c.state}${open ? ` · ${since(c.last_changed)}` : moving ? "" : ` · ${sinceLabel(ctx, c.last_changed)}`}</small></span>
+        <small>${GATE_STATE[c.state] ?? c.state}${open ? ` · ${since(c.last_changed)}` : moving ? "" : ` · ${sinceLabel(ctx, c.last_changed)}`}</small>
+        ${kept ? html`<small class="gkept">Nie zamknie się sama</small>` : nothing}</span>
       <span class="gacts">
         ${lights.map((l) => html`<button class="bulb ${st(ctx, l) === "on" ? "on" : ""}" type="button" title="Światło: ${entityName(h, l)}"
           aria-label="Światło ${entityName(h, l)}: ${st(ctx, l) === "on" ? "wyłącz" : "włącz"}" aria-pressed=${st(ctx, l) === "on" ? "true" : "false"}
@@ -128,6 +153,7 @@ function gates(ctx: Ctx): TemplateResult | typeof nothing {
             : html`<button class="btn ${open ? "hot" : ""}" type="button" @click=${() => ctx.actions.call("cover", action[0], { entity_id: id })}>${action[1]}</button>`
           : nothing}
       </span>
+      ${keep ? gateKeepRow(ctx, id, keep) : nothing}
     </div>`;
   });
   return html`<section class="sec"><h2>Bramy i garaże</h2><div class="cards gates">${tiles}</div></section>`;

@@ -7,6 +7,11 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Technika → Serwer: aktualizacje**: lista tego, co czeka na instalację na serwerze i maszynach, z przyciskami
+  „Sprawdź”, „Aktualizuj bez restartu” i „Aktualizuj z restartem” (oba po potwierdzeniu). Sekcja pojawia się, gdy
+  w Home Assistancie są encje `…_aktualizacje` wystawione przez usługę po stronie serwera (opis w README).
+
 ## [0.35.0] - 2026-12-23
 
 ### Dodano

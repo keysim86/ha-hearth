@@ -422,6 +422,9 @@ dialog.pdlg { width: min(720px, calc(100% - 24px)); }
 .gtxt b { font-size: 15px; }
 .gtxt small { font-size: 12.5px; color: var(--muted); }
 .gate.open { border-color: var(--ember); }
+.gtxt .gkept { color: var(--ember); font-weight: 700; }
+.gkeep { grid-column: 1 / -1; display: grid; }
+.gkeep .btn { justify-content: center; }
 .gacts { display: flex; gap: 6px; align-items: center; }
 .bulb { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--faint); cursor: pointer; display: grid; place-items: center; }
 .bulb svg { width: 20px; height: 20px; }
@@ -829,6 +832,9 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; paddi
 .netlane .down .hbar i { background: var(--crit); }
 .upd { padding: 6px 0; border-top: 1px solid var(--line); }
 .upd:first-child { border-top: 0; }
+.srvupd .upd > span { min-width: 0; overflow-wrap: anywhere; }
+.srvupd .acts { justify-content: flex-end; padding: 8px 0 2px; border-top: 1px solid var(--line); }
+.srvupd .btn:disabled { opacity: .5; cursor: default; }
 .ports { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .port { font: inherit; min-width: 48px; display: grid; justify-items: center; gap: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 12.5px; }
 .port small { font-weight: 400; font-size: 11px; }
