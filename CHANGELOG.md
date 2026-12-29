@@ -7,6 +7,14 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-29
+
+### Zmieniono
+- **Zużycie → Gaz: 14 miesięcy zamiast 12**: obok bieżącego miesiąca jest na wykresie ten sam miesiąc rok wcześniej
+  i jeszcze jeden przed nim. Miesiące, które się powtarzają, mają przy podpisie rok („gru 25”; na telefonie rok jest
+  w podpowiedzi po dotknięciu słupka). Miesięcy sprzed początku statystyk w HA wykres nie pokazuje, więc przy krótszej
+  historii słupków jest mniej (co najmniej 12), a tytuł podaje ich liczbę.
+
 ## [0.36.0] - 2026-12-24
 
 ### Dodano
