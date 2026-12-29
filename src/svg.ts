@@ -201,6 +201,8 @@ export const menuIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path f
 export interface Bar {
   /** Podpis pod słupkiem (krótki: dzień miesiąca, skrót miesiąca). */
   label: string;
+  /** Dopisek do podpisu (rok), ukrywany na wąskim wykresie, gdzie się nie mieści. */
+  sub?: string;
   /** Pełny opis w podpowiedzi („pon 13.10”, „październik 2026”). */
   title?: string;
   values: number[];
@@ -241,7 +243,7 @@ export function bars(
             ${d.values.map((v, k) => (v > 0 ? html`<span style="flex:${v};background:${colors[k % colors.length]}"></span>` : nothing))}
             ${o.valueLabels && sum > 0 ? html`<em class="bval">${label(sum)}</em>` : nothing}
           </div>
-          <span class="blab">${i % every === 0 || d.now ? d.label : ""}</span>
+          <span class="blab">${i % every === 0 || d.now ? html`${d.label}${d.sub ? html`<span class="bsub"> ${d.sub}</span>` : nothing}` : ""}</span>
           <div class="btip" role="tooltip">
             <b>${d.title ?? d.label}</b>
             <span class="btot">${fmt(sum)}${unit}</span>

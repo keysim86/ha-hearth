@@ -690,6 +690,7 @@ a.pbbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .bval { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; padding-bottom: 2px; }
 .blab { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--faint); white-space: nowrap; }
 .bcol.now .blab { color: var(--fg); font-weight: 700; }
+@container (max-width: 540px) { .bsub { display: none; } }
 .btip { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5; min-width: 130px; background: var(--fg); color: var(--bg); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; box-shadow: var(--shadow); pointer-events: none; white-space: nowrap; }
 .bcol.l .btip { left: 0; transform: none; }
 .bcol.r .btip { left: auto; right: 0; transform: none; }

@@ -1,4 +1,4 @@
-// Gaz: dziś i w miesiącu, ostatnie 30 dni, 12 miesięcy i lata. Strona Zużycie → Gaz (dawniej na zakładce Kocioł;
+// Gaz: dziś i w miesiącu, ostatnie 30 dni, 14 miesięcy i lata. Strona Zużycie → Gaz (dawniej na zakładce Kocioł;
 // bez zakładki Energia zostaje tam). Źródła: opcja gas, a bez niej źródła gazu z panelu Energia HA.
 
 import { html, nothing, type TemplateResult } from "lit";
@@ -11,6 +11,8 @@ import { MONTH_NAMES } from "./energy";
 
 const MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
 export const DAYS = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
+/** Bieżący miesiąc, 12 poprzednich i jeszcze jeden: ten sam miesiąc rok wcześniej jest na wykresie z sąsiadem. */
+const MONTHS_BACK = 13;
 export const GAS_COLORS = ["var(--ember)", "var(--bath)", "var(--frost)"];
 
 export function gasIds(ctx: Ctx): string[] {
@@ -42,7 +44,7 @@ export function gasView(ctx: Ctx): TemplateResult | typeof nothing {
   const ids = gasIds(ctx);
   if (!ids.length) return nothing;
   const day = ctx.stats.get(ctx.hass, ids, "day", dayFrom(), ctx.refresh);
-  const month = ctx.stats.get(ctx.hass, ids, "month", monthsAgo(11), ctx.refresh);
+  const month = ctx.stats.get(ctx.hass, ids, "month", monthsAgo(MONTHS_BACK), ctx.refresh);
   const labels = seriesLabels(ctx, ids);
   const label = (i: number) => labels[i];
   const unit = unitOf(ctx.hass, ids[0]) || "m³";
@@ -52,9 +54,18 @@ export function gasView(ctx: Ctx): TemplateResult | typeof nothing {
     const d = daysAgo(k);
     return { label: `${d.getDate()}`, title: `${DAYS[d.getDay()]} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}${k === 0 ? " (dziś)" : ""}`, values: pick(day, d.getTime()), now: k === 0 };
   });
-  const monthBars: Bar[] = [...Array(12).keys()].reverse().map((k) => {
+  // Bez miesięcy sprzed początku statystyk (z lewej), żeby brak danych nie wyglądał jak zerowe zużycie.
+  const firstMonth = Math.min(...ids.map((id) => month[id]?.[0]?.start ?? Infinity));
+  const monthBars: Bar[] = [...Array(MONTHS_BACK + 1).keys()].reverse().filter((k) => k < 12 || monthsAgo(k).getTime() >= firstMonth).map((k) => {
     const d = monthsAgo(k);
-    return { label: MONTHS[d.getMonth()], title: `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}${k === 0 ? " (do dziś)" : ""}`, values: pick(month, d.getTime()), now: k === 0 };
+    return {
+      label: MONTHS[d.getMonth()],
+      // Miesiące, które powtarzają się w tym roku, dostają rok przy podpisie („gru 25”).
+      sub: k > 11 ? String(d.getFullYear()).slice(2) : undefined,
+      title: `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}${k === 0 ? " (do dziś)" : ""}`,
+      values: pick(month, d.getTime()),
+      now: k === 0,
+    };
   });
   const seriesNames = ids.map((_, i) => label(i).charAt(0).toUpperCase() + label(i).slice(1));
   // Lata: okres roczny ze statystyk (dane są od początku zapisu statystyk w HA).
@@ -76,7 +87,7 @@ export function gasView(ctx: Ctx): TemplateResult | typeof nothing {
     </div>
     <div class="cards two">
       <div class="ocell"><span class="hlabel">Ostatnie 30 dni</span>${bars(dayBars, colors, { unit, every: 3, names: seriesNames, valueLabels: "dense" })}</div>
-      <div class="ocell"><span class="hlabel">Ostatnie 12 miesięcy</span>${bars(monthBars, colors, { unit, every: 1, digits: 0, names: seriesNames, valueLabels: true })}</div>
+      <div class="ocell"><span class="hlabel">Ostatnie ${monthBars.length} miesięcy</span>${bars(monthBars, colors, { unit, every: 1, digits: 0, names: seriesNames, valueLabels: true })}</div>
     </div>
     ${yearBars.length
       ? html`<div class="ocell"><span class="hlabel">Po latach <small>od początku statystyk w HA</small></span>${bars(yearBars, colors, { unit, every: 1, digits: 0, names: seriesNames, valueLabels: true, height: 120 })}</div>`
