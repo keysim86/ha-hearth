@@ -7,6 +7,8 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-29
+
 ### Dodano
 - **Zużycie → Gaz: średnia temperatura na zewnątrz** pod każdym miesiącem i w podpowiedzi, żeby było widać, czy różnica
   w gazie bierze się z pogody. Czujnik wybiera się w opcjach (Kocioł → „Temperatura zewnętrzna do wykresu gazu”); musi
