@@ -37,7 +37,7 @@ import { num } from "../format";
 import { bars, radar, xyChart, type Bar, type XYBand, type XYLine, type XYMark } from "../svg";
 import type { HealthGoal, HealthProfile } from "../types";
 import type { Ctx } from "./common";
-import { MONTH_NAMES } from "./energy";
+import { MONTH_NAMES } from "./months";
 import { openReport } from "./health-report";
 
 type Page = "weight" | "body" | "activity" | "pressure" | "measurements" | "centiles" | "entry";

@@ -130,6 +130,8 @@ export interface Options {
   gas?: string[];
   /** Współczynnik konwersji gazu kWh/m³ (Kocioł → Ostatnie 30 dni). */
   gas_factor?: string | null;
+  /** Temperatura zewnętrzna ze statystykami w HA (Zużycie → Gaz, średnia pod miesiącami). */
+  gas_outdoor?: string | null;
   /** Narastające liczniki czasu pracy palnika, po jednym na obieg (kolejność jak `gas`). */
   boiler_runtime?: string[];
   boiler_settings?: string[];

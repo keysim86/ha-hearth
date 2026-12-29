@@ -2,14 +2,13 @@
 
 import { html, nothing, type TemplateResult } from "lit";
 import { energyPrefs, gridSources } from "../data/energy";
-import { daysAgo, monthsAgo, startOfDay, startOfMonth, sumSince, type StatPoint } from "../data/stats";
+import { daysAgo, startOfDay, startOfMonth, sumSince, type StatPoint } from "../data/stats";
 import { f1, num, round } from "../format";
 import { bars, boltIcon, line, type Bar } from "../svg";
 import { cleanName, deviceName, entityName, st, unitOf, type Ctx } from "./common";
+import { monthBars, monthChanges } from "./months";
 import { sibling, tariffCompare, tariffStrip, zoneColor, zoneOfName, zoneRank } from "./tariff";
 
-const MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
-export const MONTH_NAMES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 const ZONE_COLORS = ["var(--ember)", "var(--frost)", "var(--bath)", "var(--ok)", "var(--warn)", "var(--air)"];
 
 /** Moc w W niezależnie od jednostki czujnika (W / kW). */
@@ -86,7 +85,6 @@ function usage(ctx: Ctx): TemplateResult | typeof nothing {
   const costIds = ids.map((id) => `${id}_cost`).filter((id) => ctx.hass.states[id]);
   const from = Math.min(daysAgo(29).getTime(), startOfMonth().getTime());
   const day = ctx.stats.get(ctx.hass, [...ids, ...costIds], "day", new Date(from), ctx.refresh);
-  const month = ctx.stats.get(ctx.hass, ids, "month", monthsAgo(11), ctx.refresh);
   const t0 = startOfDay().getTime(), m0 = startOfMonth().getTime();
   const names = ids.map((id) => String(ctx.hass.states[id]?.attributes.friendly_name ?? id));
   const prefix = commonPrefix(names);
@@ -119,11 +117,8 @@ function usage(ctx: Ctx): TemplateResult | typeof nothing {
     const d = daysAgo(k);
     return { label: `${d.getDate()}`, title: `${DAYS[d.getDay()]} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}${k === 0 ? " (dziś)" : ""}`, values: stack(days, d.getTime()), now: k === 0 };
   });
-  const months = byDay(month, ids);
-  const monthBars: Bar[] = [...Array(12).keys()].reverse().map((k) => {
-    const d = monthsAgo(k);
-    return { label: MONTHS[d.getMonth()], title: `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}${k === 0 ? " (do dziś)" : ""}`, values: stack(months, d.getTime()), now: k === 0 };
-  });
+  const monthRows = byDay(monthChanges(ctx, ids), ids);
+  const months = monthBars((t) => stack(monthRows, t));
   const zoneNames = zones.map((z) => z.charAt(0).toUpperCase() + z.slice(1));
   // Dziś godzina po godzinie (statystyki godzinowe źródeł sieci, w podziale na strefy jak wyżej).
   const hours = byDay(ctx.stats.get(ctx.hass, ids, "hour", startOfDay(), ctx.refresh), ids);
@@ -154,7 +149,7 @@ function usage(ctx: Ctx): TemplateResult | typeof nothing {
       : nothing}
     <div class="cards two">
       <div class="ocell"><span class="hlabel">Ostatnie 30 dni</span>${bars(dayBars, colors, { unit: "kWh", every: 3, names: zoneNames, valueLabels: "dense" })}${legend(zoneNames, colors)}</div>
-      <div class="ocell"><span class="hlabel">Ostatnie 12 miesięcy</span>${bars(monthBars, colors, { unit: "kWh", every: 1, digits: 0, names: zoneNames, valueLabels: true })}${legend(zoneNames, colors)}</div>
+      <div class="ocell"><span class="hlabel">Ostatnie ${months.length} miesięcy</span>${bars(months, colors, { unit: "kWh", every: 1, digits: 0, names: zoneNames, valueLabels: true })}${legend(zoneNames, colors)}</div>
     </div>
   </section>`;
 }

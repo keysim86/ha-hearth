@@ -675,11 +675,11 @@ a.pbbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .bwrap { container-type: inline-size; }
 .bchart.dense .bval { font-size: 10px; font-weight: 600; }
 @container (max-width: 560px) { .bchart.dense .bval { display: none; } }
-.bchart { display: grid; grid-template-columns: auto 1fr; gap: 6px; margin-top: 4px; }
+.bchart { --blh: 18px; display: grid; grid-template-columns: auto 1fr; gap: 6px; margin-top: 4px; }
 .byaxis { position: relative; height: var(--bh); min-width: 28px; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .byaxis span { position: absolute; right: 0; transform: translateY(50%); line-height: 1; }
-.bplot { position: relative; height: var(--bh); display: flex; align-items: flex-end; gap: 2px; padding-bottom: 18px; box-sizing: content-box; }
-.bgrid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--line); margin-bottom: 18px; pointer-events: none; }
+.bplot { position: relative; height: var(--bh); display: flex; align-items: flex-end; gap: 2px; padding-bottom: var(--blh); box-sizing: content-box; }
+.bgrid { position: absolute; left: 0; right: 0; bottom: calc(var(--blh) + var(--at) * var(--bh)); height: 0; border-top: 1px dashed var(--line); pointer-events: none; }
 .bgrid:last-of-type { border-top-style: solid; }
 .bcol { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; cursor: default; outline: none; min-width: 0; }
 .bstack { position: relative; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 4px 4px; overflow: visible; min-height: 0; }
@@ -690,7 +690,10 @@ a.pbbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .bval { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; padding-bottom: 2px; }
 .blab { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--faint); white-space: nowrap; }
 .bcol.now .blab { color: var(--fg); font-weight: 700; }
-@container (max-width: 540px) { .bsub { display: none; } }
+.bchart.noted { --blh: 33px; }
+.bnote { position: absolute; bottom: -33px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--frost); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bnote .n { display: none; }
+@container (max-width: 540px) { .bsub, .bnote .w { display: none; } .bnote .n { display: inline; } .bchart .bval { font-size: 10px; } }
 .btip { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5; min-width: 130px; background: var(--fg); color: var(--bg); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; box-shadow: var(--shadow); pointer-events: none; white-space: nowrap; }
 .bcol.l .btip { left: 0; transform: none; }
 .bcol.r .btip { left: auto; right: 0; transform: none; }

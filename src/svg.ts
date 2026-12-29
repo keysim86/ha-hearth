@@ -207,6 +207,8 @@ export interface Bar {
   title?: string;
   values: number[];
   now?: boolean;
+  /** Druga linia pod podpisem (np. średnia temperatura); `short` na wąskim wykresie, `tip` w podpowiedzi. */
+  note?: { text: string; short: string; tip: string };
 }
 
 /** Zaokrąglenie maksimum osi w górę do „ładnej” liczby (1, 2, 2,5, 5 × 10^n). */
@@ -232,24 +234,26 @@ export function bars(
   const edge = (i: number) => (i < 3 ? "l" : i > data.length - 4 ? "r" : "");
   // Gęste etykiety (np. 30 dni): bez części dziesiętnych od 10 w górę, żeby się mieściły nad wąskim słupkiem.
   const label = (v: number) => (o.valueLabels === "dense" && v >= 10 ? Math.round(v).toLocaleString("pl-PL") : fmt(v));
-  return html`<div class="bwrap"><div class="bchart ${o.valueLabels === "dense" ? "dense" : ""}" style="--bh:${o.height ?? 140}px">
+  return html`<div class="bwrap"><div class="bchart ${o.valueLabels === "dense" ? "dense" : ""} ${data.some((d) => d.note) ? "noted" : ""}" style="--bh:${o.height ?? 140}px">
     <div class="byaxis" aria-hidden="true">${ticks.map((t) => html`<span style="bottom:${(t / top) * 100}%">${fmt(t)}</span>`)}</div>
     <div class="bplot">
-      ${ticks.map((t) => html`<i class="bgrid" style="bottom:${(t / top) * 100}%"></i>`)}
+      ${ticks.map((t) => html`<i class="bgrid" style="--at:${t / top}"></i>`)}
       ${data.map((d, i) => {
         const sum = total(d);
-        return html`<div class="bcol ${d.now ? "now" : ""} ${edge(i)}" tabindex="0" aria-label="${d.title ?? d.label}: ${fmt(sum)}${unit}">
+        return html`<div class="bcol ${d.now ? "now" : ""} ${edge(i)}" tabindex="0" aria-label="${d.title ?? d.label}: ${fmt(sum)}${unit}${d.note ? `, ${d.note.tip}` : ""}">
           <div class="bstack" style="height:${((sum / top) * 100).toFixed(2)}%">
             ${d.values.map((v, k) => (v > 0 ? html`<span style="flex:${v};background:${colors[k % colors.length]}"></span>` : nothing))}
             ${o.valueLabels && sum > 0 ? html`<em class="bval">${label(sum)}</em>` : nothing}
           </div>
           <span class="blab">${i % every === 0 || d.now ? html`${d.label}${d.sub ? html`<span class="bsub"> ${d.sub}</span>` : nothing}` : ""}</span>
+          ${d.note ? html`<span class="bnote"><span class="w">${d.note.text}</span><span class="n">${d.note.short}</span></span>` : nothing}
           <div class="btip" role="tooltip">
             <b>${d.title ?? d.label}</b>
             <span class="btot">${fmt(sum)}${unit}</span>
             ${o.names && o.names.length > 1
               ? d.values.map((v, k) => (v > 0 ? html`<span class="bser"><i style="background:${colors[k % colors.length]}"></i>${o.names![k]} <b>${fmt(v)}</b></span>` : nothing))
               : nothing}
+            ${d.note ? html`<span>${d.note.tip}</span>` : nothing}
           </div>
         </div>`;
       })}

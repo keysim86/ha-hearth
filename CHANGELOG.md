@@ -7,6 +7,20 @@ projekt stosuje [wersjonowanie semantyczne](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodano
+- **Zużycie → Gaz: średnia temperatura na zewnątrz** pod każdym miesiącem i w podpowiedzi, żeby było widać, czy różnica
+  w gazie bierze się z pogody. Czujnik wybiera się w opcjach (Kocioł → „Temperatura zewnętrzna do wykresu gazu”); musi
+  mieć statystyki długoterminowe w HA. Bez wyboru panel bierze pierwszy z czujników zewnętrznych, który je ma.
+
+### Zmieniono
+- **Zużycie → Prąd: 14 miesięcy zamiast 12**, tak samo jak przy gazie: z tym samym miesiącem rok wcześniej i rokiem przy
+  powtórzonych miesiącach.
+
+### Naprawiono
+- **Linie siatki na wykresach słupkowych** były narysowane wyżej niż wartości na osi (słupek 286 sięgał dopiero linii 250),
+  a górna przecinała tytuł.
+- **Miesiąc z wyzerowanym licznikiem** (ujemna suma w statystykach) znikał z wykresu miesięcy; teraz jest liczony z dni.
+
 ## [0.37.0] - 2026-12-29
 
 ### Zmieniono
